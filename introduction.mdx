@@ -1,0 +1,186 @@
+---
+title: Introduction
+description: Production-ready e-commerce backend with TRX cryptocurrency payments, JWT authentication, and real-time order tracking
+mode: custom
+---
+
+<div className="relative overflow-hidden bg-gradient-to-br from-[#0088CC] via-[#006699] to-[#004466] dark:from-[#006699] dark:via-[#004466] dark:to-[#002233]">
+  <div className="max-w-7xl mx-auto px-6 py-20 sm:py-24 lg:py-28">
+    <div className="lg:grid lg:grid-cols-12 lg:gap-8 items-center">
+      <div className="lg:col-span-7">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+          Crypto Shop Backend
+        </h1>
+        <p className="text-lg sm:text-xl text-white/90 max-w-2xl mb-8">
+          Build secure e-commerce applications with cryptocurrency payments. Production-ready backend with TRX integration, JWT authentication, and real-time order tracking via Socket.io.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <a
+            href="/quickstart"
+            className="inline-flex items-center px-6 py-3 rounded-lg bg-white text-[#0088CC] font-semibold hover:bg-gray-100 transition-colors"
+          >
+            Get Started
+          </a>
+          <a
+            href="/api/auth/register"
+            className="inline-flex items-center px-6 py-3 rounded-lg border-2 border-white/30 bg-white/10 text-white font-semibold hover:bg-white/20 transition-colors"
+          >
+            API Reference
+          </a>
+        </div>
+      </div>
+      <div className="hidden lg:block lg:col-span-5">
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent rounded-2xl transform rotate-3"></div>
+          <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+            <div className="font-mono text-sm text-white/90">
+              <div className="text-white/60">$ npm install</div>
+              <div className="mt-2 text-white/60">$ npm run dev</div>
+              <div className="mt-4 text-green-300">🚀 Server running on port 3000</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-semibold text-gray-900 dark:text-white mb-4">
+    Quick start
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Get your crypto e-commerce backend running in minutes
+  </p>
+  
+  <Steps>
+    <Step title="Install dependencies">
+      Clone the repository and install the required packages:
+      
+      ```bash
+      git clone https://github.com/peLuis123/crypto-shop-backend.git
+      cd crypto-shop-backend
+      npm install
+      ```
+    </Step>
+    
+    <Step title="Configure environment">
+      Create a `.env` file with your configuration:
+      
+      ```bash
+      MONGODB_URI=mongodb://localhost:27017/crypto-shop
+      NODE_ENV=development
+      PORT=3000
+      TRON_NETWORK=https://nile.trongrid.io
+      ACCESS_TOKEN_SECRET=your_access_token_secret_here
+      REFRESH_TOKEN_SECRET=your_refresh_token_secret_here
+      CLIENT_URL=http://localhost:3000
+      ```
+      
+      <Note>Generate secure random strings for JWT secrets using a tool like `openssl rand -base64 32`</Note>
+    </Step>
+    
+    <Step title="Start the server">
+      Launch the development server:
+      
+      ```bash
+      npm run dev
+      ```
+      
+      Your API will be available at `http://localhost:3000` with Swagger documentation at `/api/docs`.
+    </Step>
+    
+    <Step title="Make your first API call">
+      Test the health endpoint:
+      
+      ```bash cURL
+      curl http://localhost:3000/api/health
+      ```
+      
+      <Accordion title="Expected response">
+        ```json
+        {
+          "status": "OK"
+        }
+        ```
+      </Accordion>
+    </Step>
+  </Steps>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-semibold text-gray-900 dark:text-white mb-4">
+    Core features
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Everything you need to build a cryptocurrency-powered e-commerce platform
+  </p>
+  
+  <CardGroup cols={2}>
+    <Card title="TRX payments" icon="coins" href="/concepts/payment-flow">
+      Accept TRX cryptocurrency payments with automatic blockchain confirmation and transaction tracking
+    </Card>
+    <Card title="JWT authentication" icon="lock" href="/concepts/authentication">
+      Secure authentication with HttpOnly cookies, refresh tokens, and role-based access control
+    </Card>
+    <Card title="Real-time notifications" icon="bell" href="/integration/socket-io">
+      Instant order updates via Socket.io when payments are confirmed on the blockchain
+    </Card>
+    <Card title="Admin dashboard" icon="chart-line" href="/guides/admin-dashboard">
+      Comprehensive analytics with sales metrics, customer insights, and order management
+    </Card>
+    <Card title="Transaction listener" icon="satellite-dish" href="/integration/transaction-listener">
+      Automated blockchain monitoring to verify payments and update order status
+    </Card>
+    <Card title="Security first" icon="shield-check" href="/security/jwt-cookies">
+      Rate limiting, Helmet protection, HPP prevention, and two-factor authentication support
+    </Card>
+  </CardGroup>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-semibold text-gray-900 dark:text-white mb-4">
+    Explore by topic
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Dive deeper into specific areas of the platform
+  </p>
+  
+  <CardGroup cols={3}>
+    <Card title="Authentication" icon="user-shield" href="/api/auth/register">
+      User registration, login, logout, and profile management
+    </Card>
+    <Card title="Products" icon="box" href="/api/products/list-products">
+      Product catalog management with inventory tracking
+    </Card>
+    <Card title="Orders" icon="shopping-cart" href="/api/orders/create-order">
+      Order creation, payment processing, and status updates
+    </Card>
+    <Card title="Admin operations" icon="user-gear" href="/api/admin/dashboard-stats">
+      Dashboard statistics, customer management, and refunds
+    </Card>
+    <Card title="TRON integration" icon="link" href="/integration/tron-setup">
+      Blockchain setup and network configuration
+    </Card>
+    <Card title="Deployment" icon="server" href="/deployment/production-checklist">
+      Production deployment guide and best practices
+    </Card>
+  </CardGroup>
+</div>
+
+<div className="mt-20 mb-16 max-w-5xl mx-auto px-6">
+  <div className="bg-gradient-to-br from-[#0088CC]/10 to-[#006699]/10 dark:from-[#0088CC]/20 dark:to-[#006699]/20 rounded-2xl p-8 sm:p-12 border border-[#0088CC]/20 dark:border-[#0088CC]/30">
+    <h2 className="text-3xl font-semibold text-gray-900 dark:text-white mb-4">
+      Ready to build?
+    </h2>
+    <p className="text-base text-gray-600 dark:text-gray-400 mb-6 max-w-2xl">
+      Follow our quickstart guide to set up your crypto e-commerce backend and start accepting TRX payments in minutes.
+    </p>
+    <a
+      href="/quickstart"
+      className="inline-flex items-center px-6 py-3 rounded-lg bg-[#0088CC] text-white font-semibold hover:bg-[#006699] transition-colors"
+    >
+      View Quickstart Guide
+    </a>
+  </div>
+</div>

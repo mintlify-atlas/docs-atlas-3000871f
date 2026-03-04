@@ -1,0 +1,166 @@
+---
+title: 'Two-Factor Authentication'
+description: 'Enable and verify two-factor authentication for enhanced security'
+---
+
+## Enable 2FA
+
+Initiate the two-factor authentication setup process. Returns a QR code and secret that the user can scan with an authenticator app.
+
+<CodeGroup>
+```bash POST /api/security/2fa/enable
+curl -X POST https://api.cryptoshop.com/api/security/2fa/enable \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+### Response
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Status message
+</ResponseField>
+
+<ResponseField name="qrCode" type="string" required>
+  Base64-encoded QR code image that can be scanned by authenticator apps (Google Authenticator, Authy, etc.)
+</ResponseField>
+
+<ResponseField name="secret" type="string" required>
+  The base32-encoded secret key (for manual entry into authenticator apps)
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "success": true,
+  "message": "2FA setup initiated",
+  "qrCode": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...",
+  "secret": "JBSWY3DPEHPK3PXP"
+}
+```
+</ResponseExample>
+
+### Error Responses
+
+<ResponseExample>
+```json 400 Bad Request
+{
+  "success": false,
+  "error": "2FA is already enabled"
+}
+```
+
+```json 404 Not Found
+{
+  "success": false,
+  "error": "User not found"
+}
+```
+</ResponseExample>
+
+<Note>
+  After calling this endpoint, the user should scan the QR code with their authenticator app and then call the verify endpoint to complete the setup.
+</Note>
+
+---
+
+## Verify 2FA
+
+Complete the 2FA setup by verifying a code from the authenticator app. This confirms that the user has successfully configured their authenticator.
+
+<CodeGroup>
+```bash POST /api/security/2fa/verify
+curl -X POST https://api.cryptoshop.com/api/security/2fa/verify \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "123456"
+  }'
+```
+</CodeGroup>
+
+### Request Body
+
+<ParamField body="code" type="string" required>
+  The 6-digit code from the authenticator app
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Success message
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "success": true,
+  "message": "2FA enabled successfully"
+}
+```
+</ResponseExample>
+
+### Error Responses
+
+<ResponseExample>
+```json 400 Bad Request
+{
+  "success": false,
+  "error": "2FA code is required"
+}
+```
+
+```json 400 Bad Request
+{
+  "success": false,
+  "error": "2FA is not initialized"
+}
+```
+
+```json 401 Unauthorized
+{
+  "success": false,
+  "error": "Invalid 2FA code"
+}
+```
+
+```json 404 Not Found
+{
+  "success": false,
+  "error": "User not found"
+}
+```
+</ResponseExample>
+
+<Steps>
+  <Step title="Enable 2FA">
+    Call the `/api/security/2fa/enable` endpoint to get the QR code and secret
+  </Step>
+  
+  <Step title="Scan QR Code">
+    Have the user scan the QR code with their authenticator app (Google Authenticator, Authy, Microsoft Authenticator, etc.)
+  </Step>
+  
+  <Step title="Verify Code">
+    User enters the 6-digit code from their authenticator app, which is then sent to `/api/security/2fa/verify`
+  </Step>
+  
+  <Step title="2FA Enabled">
+    Once verified, 2FA is fully enabled for the user's account
+  </Step>
+</Steps>
+
+<Info>
+  The verification process uses a time-based one-time password (TOTP) algorithm with a window of 2, allowing codes from the current time period as well as one period before and after to account for clock drift.
+</Info>
+
+<Warning>
+  Make sure to complete the verification step immediately after enabling 2FA. If 2FA is initialized but not verified, the user won't be able to enable it again without contacting support.
+</Warning>

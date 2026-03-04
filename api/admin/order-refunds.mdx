@@ -1,0 +1,134 @@
+---
+title: Order Refunds
+description: Process refunds for completed orders by sending TRX back to customer wallets
+---
+
+## Refund Order
+
+<RequestExample>
+```http
+POST /api/admin/orders/:id/refund
+```
+</RequestExample>
+
+Processes a refund for a completed order by sending TRX from the admin wallet back to the customer's wallet address. Creates a pending transaction record that will be confirmed by the blockchain.
+
+**Authentication:** Admin access required
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  Order ID to refund
+</ParamField>
+
+### Requirements
+
+- Order must exist and have status `completed`
+- Order cannot already be `refunded`
+- Admin wallet must be configured with private key and address
+- Admin wallet must have sufficient TRX balance to cover the refund amount
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  Indicates if the refund was successfully initiated
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Status message ("Refund sent. Waiting for blockchain confirmation.")
+</ResponseField>
+
+<ResponseField name="orderId" type="string">
+  The ID of the refunded order
+</ResponseField>
+
+<ResponseField name="transaction" type="object">
+  <Expandable title="properties">
+    <ResponseField name="hash" type="string">
+      Blockchain transaction hash
+    </ResponseField>
+    <ResponseField name="from" type="string">
+      Admin wallet address (sender)
+    </ResponseField>
+    <ResponseField name="to" type="string">
+      Customer wallet address (recipient)
+    </ResponseField>
+    <ResponseField name="amount" type="number">
+      Refund amount in TRX
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      Transaction status ("pending" - will be updated by blockchain confirmation)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Response Example
+
+```json
+{
+  "success": true,
+  "message": "Refund sent. Waiting for blockchain confirmation.",
+  "orderId": "order123",
+  "transaction": {
+    "hash": "0xabc123def456...",
+    "from": "TAdminWallet123...",
+    "to": "TCustomerWallet456...",
+    "amount": 299.99,
+    "status": "pending"
+  }
+}
+```
+
+### Error Responses
+
+**Order Not Found**
+```json
+{
+  "error": "Order not found"
+}
+```
+
+**Order Already Refunded**
+```json
+{
+  "error": "Order already refunded"
+}
+```
+
+**Order Not Completed**
+```json
+{
+  "error": "Only completed orders can be refunded"
+}
+```
+
+**Admin Wallet Not Configured**
+```json
+{
+  "error": "Admin wallet not configured"
+}
+```
+
+**Insufficient Admin Balance**
+```json
+{
+  "error": "Insufficient admin balance for refund",
+  "code": "INSUFFICIENT_ADMIN_BALANCE",
+  "adminBalance": 100.50,
+  "requiredAmount": 299.99
+}
+```
+
+**General Error**
+```json
+{
+  "error": "Error message"
+}
+```
+
+### Notes
+
+- The refund creates a `Transaction` record with type `refund`, currency `TRX`, and network `TRC-20`
+- The transaction status is initially set to `pending` with 0 confirmations
+- The blockchain confirmation process will update the transaction status asynchronously
+- The order status will be updated to `refunded` once the blockchain transaction is confirmed

@@ -1,0 +1,506 @@
+---
+title: 'Installation'
+description: 'Complete installation guide for Crypto Shop Backend'
+---
+
+This guide walks you through installing and configuring the Crypto Shop Backend from scratch.
+
+## Prerequisites
+
+Before installing, ensure your system meets these requirements:
+
+### Required Software
+
+<CardGroup cols={2}>
+  <Card title="Node.js" icon="node-js">
+    **Version 16 or higher**
+    
+    Download from [nodejs.org](https://nodejs.org)
+    
+    Verify installation:
+    ```bash
+    node --version
+    # Should output v16.0.0 or higher
+    ```
+  </Card>
+
+  <Card title="MongoDB" icon="database">
+    **Version 5.0 or higher**
+    
+    Install locally or use [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+    
+    Verify installation:
+    ```bash
+    mongosh --version
+    ```
+  </Card>
+
+  <Card title="npm" icon="box">
+    **Comes with Node.js**
+    
+    Verify installation:
+    ```bash
+    npm --version
+    ```
+  </Card>
+
+  <Card title="Git" icon="git">
+    **For cloning the repository**
+    
+    Verify installation:
+    ```bash
+    git --version
+    ```
+  </Card>
+</CardGroup>
+
+### TRON Network Access
+
+You'll need access to the TRON blockchain:
+
+- **Development/Testing**: [TRON Nile Testnet](https://nileex.io/) (free)
+- **Production**: TRON Mainnet
+
+<Note>
+  The Nile testnet is recommended for development. It provides free testnet TRX and mirrors mainnet functionality.
+</Note>
+
+## Installation Steps
+
+<Steps>
+  <Step title="Clone the Repository">
+    Clone the Crypto Shop Backend repository:
+
+    ```bash
+    git clone <your-repository-url>
+    cd crypto-shop-backend
+    ```
+
+    Alternatively, download and extract the ZIP file from your repository.
+  </Step>
+
+  <Step title="Install Dependencies">
+    Install all required npm packages:
+
+    ```bash
+    npm install
+    ```
+
+    This installs:
+    - **Express** - Web framework
+    - **Mongoose** - MongoDB ODM
+    - **TronWeb** - TRON blockchain integration
+    - **Socket.io** - Real-time notifications
+    - **JWT** - Authentication tokens
+    - **bcryptjs** - Password hashing
+    - And more (see `package.json` for complete list)
+
+    <Note>
+      Installation typically takes 1-3 minutes depending on your internet connection.
+    </Note>
+  </Step>
+
+  <Step title="Set Up MongoDB">
+    Choose one of the following options:
+
+    <Tabs>
+      <Tab title="Local MongoDB">
+        Start MongoDB locally:
+
+        **macOS (Homebrew):**
+        ```bash
+        brew services start mongodb-community
+        ```
+
+        **Linux (systemd):**
+        ```bash
+        sudo systemctl start mongod
+        ```
+
+        **Windows:**
+        ```bash
+        net start MongoDB
+        ```
+
+        Verify it's running:
+        ```bash
+        mongosh
+        # Should connect successfully
+        ```
+      </Tab>
+
+      <Tab title="MongoDB Atlas">
+        1. Create a free account at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+        2. Create a new cluster (free tier available)
+        3. Add your IP address to the whitelist
+        4. Create a database user
+        5. Get your connection string:
+           ```
+           mongodb+srv://username:password@cluster.mongodb.net/crypto-shop
+           ```
+
+        <Warning>
+          Replace `username`, `password`, and `cluster` with your actual credentials.
+        </Warning>
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Configure Environment Variables">
+    Create a `.env` file in the project root:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Edit `.env` with your configuration:
+
+    ```bash .env
+    # MongoDB Connection
+    MONGODB_URI=mongodb://localhost:27017/crypto-shop
+    # For Atlas: mongodb+srv://user:pass@cluster.mongodb.net/crypto-shop
+
+    # Server Configuration
+    NODE_ENV=development
+    PORT=3000
+
+    # TRON Network
+    # Testnet (development):
+    TRON_NETWORK=https://nile.trongrid.io
+    # Mainnet (production):
+    # TRON_NETWORK=https://api.trongrid.io
+
+    # JWT Secrets
+    # Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+    ACCESS_TOKEN_SECRET=your_access_token_secret_min_32_characters
+    REFRESH_TOKEN_SECRET=your_refresh_token_secret_min_32_characters
+
+    # CORS Configuration
+    CLIENT_URL=http://localhost:3000
+    ```
+
+    ### Generate Secure Secrets
+
+    Generate cryptographically secure secrets for JWT:
+
+    ```bash
+    # Generate ACCESS_TOKEN_SECRET
+    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+    # Generate REFRESH_TOKEN_SECRET
+    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+    ```
+
+    <Warning>
+      **Never commit your `.env` file to version control!** It contains sensitive secrets. The `.env` file is already in `.gitignore`.
+    </Warning>
+  </Step>
+
+  <Step title="Start the Server">
+    Run the development server with auto-reload:
+
+    ```bash
+    npm run dev
+    ```
+
+    Or start in production mode:
+
+    ```bash
+    npm start
+    ```
+
+    You should see:
+    ```
+    🚀 Server running on port 3000
+    MongoDB connected successfully
+    Transaction listener started
+    ```
+  </Step>
+
+  <Step title="Verify Installation">
+    Test that everything is working:
+
+    **1. Health Check**
+    ```bash
+    curl http://localhost:3000/api/health
+    ```
+    Expected: `{"status":"OK"}`
+
+    **2. API Documentation**
+    
+    Open in your browser:
+    ```
+    http://localhost:3000/api/docs
+    ```
+    You should see the Swagger UI interface.
+
+    **3. Database Connection**
+    
+    Check server logs for:
+    ```
+    MongoDB connected successfully
+    ```
+  </Step>
+</Steps>
+
+## Configuration Reference
+
+### Environment Variables
+
+Complete reference of all supported environment variables:
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `MONGODB_URI` | Yes | - | MongoDB connection string |
+| `NODE_ENV` | No | `development` | Environment: `development`, `production` |
+| `PORT` | No | `3000` | Server port |
+| `TRON_NETWORK` | Yes | - | TRON RPC endpoint URL |
+| `ACCESS_TOKEN_SECRET` | Yes | - | JWT access token secret (min 32 chars) |
+| `REFRESH_TOKEN_SECRET` | Yes | - | JWT refresh token secret (min 32 chars) |
+| `CLIENT_URL` | Yes | - | Frontend URL for CORS |
+| `MERCHANT_WALLET_ADDRESS` | No | - | Fallback merchant wallet (optional) |
+
+### TRON Network Endpoints
+
+<CodeGroup>
+```bash Testnet (Nile)
+TRON_NETWORK=https://nile.trongrid.io
+```
+
+```bash Mainnet
+TRON_NETWORK=https://api.trongrid.io
+```
+
+```bash Shasta Testnet
+TRON_NETWORK=https://api.shasta.trongrid.io
+```
+</CodeGroup>
+
+<Warning>
+  Always use testnet endpoints for development. Mainnet transactions use real TRX with actual value.
+</Warning>
+
+## Project Structure
+
+Understand the codebase organization:
+
+```
+crypto-shop-backend/
+├── src/
+│   ├── api/              # API routes and handlers
+│   │   ├── auth/         # Authentication endpoints
+│   │   ├── orders/       # Order management
+│   │   ├── products/     # Product catalog
+│   │   ├── admin/        # Admin dashboard
+│   │   ├── transactions/ # Transaction history
+│   │   └── index.js      # Main Express app
+│   ├── config/           # Configuration files
+│   │   ├── database.js   # MongoDB connection
+│   │   ├── socket.js     # Socket.io setup
+│   │   └── swagger.js    # API documentation
+│   ├── middlewares/      # Express middlewares
+│   │   └── auth.js       # JWT authentication
+│   ├── models/           # Mongoose schemas
+│   │   ├── User.js       # User model
+│   │   ├── Order.js      # Order model
+│   │   ├── Product.js    # Product model
+│   │   └── Transaction.js # Transaction model
+│   ├── services/         # Business logic
+│   │   ├── tron.service.js         # TRON blockchain integration
+│   │   └── transactionListener.js  # Payment confirmation
+│   ├── utils/            # Helper functions
+│   │   └── tokenUtils.js # JWT utilities
+│   └── index.js          # Server entry point
+├── .env                  # Environment variables (create this)
+├── .env.example          # Environment template
+├── package.json          # Dependencies
+└── README.md            # Project documentation
+```
+
+## Database Setup
+
+The application automatically creates collections and indexes on first run. No manual database setup is required.
+
+### Collections Created
+
+- **users** - User accounts and wallets
+- **products** - Product catalog
+- **orders** - Purchase orders
+- **transactions** - Blockchain transactions
+- **sessions** - Active user sessions (if implemented)
+
+### Initial Admin Account
+
+To create an admin account, manually register a user and update their role in MongoDB:
+
+```bash
+mongosh crypto-shop
+```
+
+```javascript
+db.users.updateOne(
+  { email: "admin@example.com" },
+  { $set: { role: "admin" } }
+)
+```
+
+<Note>
+  Alternatively, implement a seed script or use the first registered user as admin.
+</Note>
+
+## Security Configuration
+
+The backend includes several security features enabled by default:
+
+### Built-in Security
+
+- **Helmet** - Sets secure HTTP headers
+- **CORS** - Configured cross-origin resource sharing
+- **Rate Limiting** - Prevents abuse (100 requests per 15 minutes)
+- **HPP** - HTTP Parameter Pollution protection
+- **HttpOnly Cookies** - Secure token storage
+- **bcrypt** - Password hashing with salt rounds
+
+### Production Checklist
+
+Before deploying to production:
+
+<Accordion title="Production Security Checklist">
+  - [ ] Set `NODE_ENV=production`
+  - [ ] Use strong, unique JWT secrets (min 32 chars)
+  - [ ] Enable HTTPS/SSL
+  - [ ] Configure proper CORS origins
+  - [ ] Use MongoDB Atlas with IP whitelist
+  - [ ] Set up monitoring and logging
+  - [ ] Enable rate limiting (already configured)
+  - [ ] Use environment-specific TRON endpoints
+  - [ ] Set secure cookie settings
+  - [ ] Review and update `.env` variables
+</Accordion>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="MongoDB Connection Failed">
+    **Error:** `MongoServerError: Authentication failed`
+
+    **Solutions:**
+    - Verify MongoDB is running: `mongosh`
+    - Check `MONGODB_URI` in `.env`
+    - For Atlas: verify IP whitelist and credentials
+    - Ensure database user has proper permissions
+  </Accordion>
+
+  <Accordion title="Port Already in Use">
+    **Error:** `EADDRINUSE: address already in use :::3000`
+
+    **Solutions:**
+    - Change `PORT` in `.env` to a different value
+    - Kill the process using port 3000:
+      ```bash
+      # Find process
+      lsof -i :3000
+      # Kill it
+      kill -9 <PID>
+      ```
+  </Accordion>
+
+  <Accordion title="TRON Network Connection Issues">
+    **Error:** Connection to TRON network failed
+
+    **Solutions:**
+    - Verify `TRON_NETWORK` URL in `.env`
+    - Test endpoint:
+      ```bash
+      curl https://nile.trongrid.io/wallet/getnowblock
+      ```
+    - Check your internet connection
+    - Try alternative endpoints (see Configuration Reference)
+  </Accordion>
+
+  <Accordion title="JWT Secret Too Short">
+    **Error:** JWT secret must be at least 32 characters
+
+    **Solution:**
+    Generate proper secrets:
+    ```bash
+    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+    ```
+    Update `.env` with the generated values.
+  </Accordion>
+
+  <Accordion title="Module Not Found Errors">
+    **Error:** `Cannot find module 'express'`
+
+    **Solution:**
+    Reinstall dependencies:
+    ```bash
+    rm -rf node_modules package-lock.json
+    npm install
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Verify Installation
+
+Run through this checklist to ensure everything is properly installed:
+
+<Steps>
+  <Step title="Server Health">
+    ```bash
+    curl http://localhost:3000/api/health
+    ```
+    ✓ Should return `{"status":"OK"}`
+  </Step>
+
+  <Step title="Database Connection">
+    Check server logs for:
+    ```
+    MongoDB connected successfully
+    ```
+  </Step>
+
+  <Step title="API Documentation">
+    Visit `http://localhost:3000/api/docs`
+    
+    ✓ Swagger UI should load
+  </Step>
+
+  <Step title="Transaction Listener">
+    Check server logs for:
+    ```
+    Transaction listener started
+    ```
+  </Step>
+
+  <Step title="Test Registration">
+    ```bash
+    curl -X POST http://localhost:3000/api/auth/register \
+      -H "Content-Type: application/json" \
+      -d '{
+        "email": "test@example.com",
+        "username": "testuser",
+        "password": "password123",
+        "passwordConfirm": "password123"
+      }'
+    ```
+    ✓ Should return user data with wallet address
+  </Step>
+</Steps>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+    Follow the quickstart to make your first API calls
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/auth/register">
+    Explore all available endpoints
+  </Card>
+  <Card title="Authentication" icon="lock" href="/concepts/authentication">
+    Learn about JWT and role-based access
+  </Card>
+  <Card title="Deployment" icon="cloud" href="/deployment/production-checklist">
+    Deploy to production
+  </Card>
+</CardGroup>

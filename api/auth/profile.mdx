@@ -1,0 +1,99 @@
+---
+title: "Get Profile"
+description: "Retrieve the authenticated user's profile information"
+---
+
+## GET /api/auth/profile
+
+Retrieves the profile information for the currently authenticated user.
+
+### Authentication
+
+Requires valid authentication. The user ID is extracted from the JWT access token in the request.
+
+### Request Body
+
+No request body required.
+
+### Response
+
+<ResponseField name="user" type="object">
+  The user's profile information.
+  
+  <ResponseField name="user.id" type="string">
+    Unique user identifier.
+  </ResponseField>
+  
+  <ResponseField name="user.email" type="string">
+    User's email address.
+  </ResponseField>
+  
+  <ResponseField name="user.username" type="string">
+    User's username.
+  </ResponseField>
+  
+  <ResponseField name="user.role" type="string">
+    User's role ("user" or "admin").
+  </ResponseField>
+  
+  <ResponseField name="user.wallet" type="string">
+    User's TRON wallet address.
+  </ResponseField>
+  
+  <ResponseField name="user.createdAt" type="string">
+    ISO 8601 timestamp of when the account was created.
+  </ResponseField>
+  
+  <ResponseField name="user.lastLogin" type="string">
+    ISO 8601 timestamp of the user's last login.
+  </ResponseField>
+</ResponseField>
+
+### Example Request
+
+```bash
+GET /api/auth/profile
+Cookie: accessToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+### Example Response
+
+```json
+{
+  "user": {
+    "id": "507f1f77bcf86cd799439011",
+    "email": "user@example.com",
+    "username": "johndoe",
+    "role": "user",
+    "wallet": "TRX7qS7n9qJCyXPZp3nYbH6KdQ3fPgDq8f",
+    "createdAt": "2024-01-15T10:30:00.000Z",
+    "lastLogin": "2024-03-04T14:22:00.000Z"
+  }
+}
+```
+
+### Error Responses
+
+<ResponseField name="error" type="string">
+  Error message describing what went wrong.
+</ResponseField>
+
+#### 401 Unauthorized
+
+- Missing or invalid access token
+
+#### 404 Not Found
+
+- **User not found** - The user ID from the token doesn't match any existing user
+
+#### 500 Internal Server Error
+
+- Server error with error message details
+
+### Notes
+
+- This endpoint requires authentication middleware to populate `req.user.id` (see `~/workspace/source/src/api/auth/getProfile.js:5`)
+- The wallet address returned is only the public address, not the private key
+- Password information is never returned in the response
+- Sensitive fields like `twoFactorSecret` and `wallet.privateKey` are excluded from the response
+- The `lastLogin` field may be `null` if the user has never logged in (only registered)

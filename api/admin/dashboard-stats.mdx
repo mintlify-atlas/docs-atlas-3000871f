@@ -1,0 +1,215 @@
+---
+title: Dashboard Stats
+description: Retrieve comprehensive dashboard statistics including revenue, orders, users, and trends
+---
+
+## Get Dashboard Statistics
+
+<RequestExample>
+```http
+GET /api/admin/stats
+```
+</RequestExample>
+
+Retrieves comprehensive dashboard statistics including revenue metrics, order counts, user statistics, recent sales, top products, and chart data for the last 180 days.
+
+**Authentication:** Admin access required
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="stats" type="object">
+  <Expandable title="properties">
+    <ResponseField name="totals" type="object">
+      <Expandable title="properties">
+        <ResponseField name="totalRevenue" type="number">
+          All-time total revenue from completed orders
+        </ResponseField>
+        <ResponseField name="totalOrders" type="number">
+          Total number of orders
+        </ResponseField>
+        <ResponseField name="activeUsers" type="number">
+          Number of active users
+        </ResponseField>
+        <ResponseField name="totalUsers" type="number">
+          Total number of users
+        </ResponseField>
+        <ResponseField name="networkFees" type="number">
+          Total network fees from all completed orders
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+
+    <ResponseField name="trends" type="object">
+      <Expandable title="properties">
+        <ResponseField name="revenueChange" type="string">
+          Percentage change in revenue (last 30 days vs previous 30 days), e.g. "+15.3%"
+        </ResponseField>
+        <ResponseField name="ordersChange" type="string">
+          Percentage change in orders (last 30 days vs previous 30 days)
+        </ResponseField>
+        <ResponseField name="usersChange" type="string">
+          Percentage change in new users (last 30 days vs previous 30 days)
+        </ResponseField>
+        <ResponseField name="feesChange" type="string">
+          Percentage change in network fees (last 30 days vs previous 30 days)
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+
+    <ResponseField name="last30Days" type="object">
+      <Expandable title="properties">
+        <ResponseField name="totalRevenue" type="number">
+          Revenue from the last 30 days
+        </ResponseField>
+        <ResponseField name="totalOrders" type="number">
+          Number of orders from the last 30 days
+        </ResponseField>
+        <ResponseField name="networkFees" type="number">
+          Network fees from the last 30 days
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+
+    <ResponseField name="statusCounts" type="object">
+      Object with order status as keys and counts as values (e.g. `{"completed": 150, "pending": 12}`)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="recentSales" type="array">
+  Array of the 8 most recent orders with populated user information
+  <Expandable title="properties">
+    <ResponseField name="orderId" type="string">
+      Order identifier
+    </ResponseField>
+    <ResponseField name="userId" type="object">
+      User object with username and email
+    </ResponseField>
+    <ResponseField name="total" type="number">
+      Order total
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      Order status
+    </ResponseField>
+    <ResponseField name="createdAt" type="string">
+      Order creation timestamp
+    </ResponseField>
+    <ResponseField name="transactionHash" type="string">
+      Blockchain transaction hash
+    </ResponseField>
+    <ResponseField name="products" type="array">
+      Array of products in the order
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="topProducts" type="array">
+  Top 3 products by quantity sold (from completed orders) with trend data
+  <Expandable title="properties">
+    <ResponseField name="_id" type="string">
+      Product ID
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Product name
+    </ResponseField>
+    <ResponseField name="quantitySold" type="number">
+      Total quantity sold
+    </ResponseField>
+    <ResponseField name="revenue" type="number">
+      Total revenue from this product
+    </ResponseField>
+    <ResponseField name="trend" type="string">
+      Revenue trend percentage (last 30 days vs previous 30 days)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="chartData" type="array">
+  Daily revenue data for the last 180 days
+  <Expandable title="properties">
+    <ResponseField name="date" type="string">
+      Date in YYYY-MM-DD format
+    </ResponseField>
+    <ResponseField name="revenue" type="number">
+      Revenue for that day (0 if no sales)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Response Example
+
+```json
+{
+  "success": true,
+  "stats": {
+    "totals": {
+      "totalRevenue": 50000,
+      "totalOrders": 245,
+      "activeUsers": 150,
+      "totalUsers": 180,
+      "networkFees": 500
+    },
+    "trends": {
+      "revenueChange": "+15.3%",
+      "ordersChange": "+8.2%",
+      "usersChange": "+12.5%",
+      "feesChange": "+15.0%"
+    },
+    "last30Days": {
+      "totalRevenue": 15000,
+      "totalOrders": 75,
+      "networkFees": 150
+    },
+    "statusCounts": {
+      "completed": 200,
+      "pending": 30,
+      "refunded": 15
+    }
+  },
+  "recentSales": [
+    {
+      "orderId": "ORD-123456",
+      "userId": {
+        "username": "john_doe",
+        "email": "john@example.com"
+      },
+      "total": 299.99,
+      "status": "completed",
+      "createdAt": "2026-03-04T10:30:00.000Z",
+      "transactionHash": "0xabc123...",
+      "products": []
+    }
+  ],
+  "topProducts": [
+    {
+      "_id": "prod123",
+      "name": "Premium Package",
+      "quantitySold": 150,
+      "revenue": 15000,
+      "trend": "+20.5%"
+    }
+  ],
+  "chartData": [
+    {
+      "date": "2025-09-06",
+      "revenue": 1200
+    },
+    {
+      "date": "2025-09-07",
+      "revenue": 0
+    }
+  ]
+}
+```
+
+### Error Response
+
+```json
+{
+  "error": "Error message"
+}
+```

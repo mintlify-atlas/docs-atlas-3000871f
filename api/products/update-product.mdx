@@ -1,0 +1,182 @@
+---
+title: "Update Product"
+description: "Update an existing product (admin only)"
+---
+
+## PATCH /api/products/:id
+
+Updates an existing product in the system. All fields are optional - only provided fields will be updated.
+
+### Authentication
+
+Required. Must include a valid JWT token in the Authorization header.
+
+### Authorization
+
+Admin role required.
+
+### Request Headers
+
+```
+Authorization: Bearer <jwt_token>
+Content-Type: application/json
+```
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the product to update
+</ParamField>
+
+### Body Parameters
+
+All body parameters are optional. Only include the fields you want to update.
+
+<ParamField body="name" type="string" optional>
+  Product name
+</ParamField>
+
+<ParamField body="description" type="string" optional>
+  Product description
+</ParamField>
+
+<ParamField body="price" type="number" optional>
+  Product price
+</ParamField>
+
+<ParamField body="stock" type="number" optional>
+  Available stock quantity
+</ParamField>
+
+<ParamField body="category" type="string" optional>
+  Product category. Must be one of: `digital`, `physical`, `service`
+</ParamField>
+
+<ParamField body="image" type="string" optional>
+  Image URL for the product
+</ParamField>
+
+<ParamField body="isActive" type="boolean" optional>
+  Whether the product is active
+</ParamField>
+
+### Response
+
+<ResponseField name="message" type="string">
+  Success message
+</ResponseField>
+
+<ResponseField name="product" type="object">
+  The updated product object
+  
+  <ResponseField name="_id" type="string">
+    Unique product identifier
+  </ResponseField>
+  
+  <ResponseField name="name" type="string">
+    Product name
+  </ResponseField>
+  
+  <ResponseField name="description" type="string">
+    Product description
+  </ResponseField>
+  
+  <ResponseField name="price" type="number">
+    Product price
+  </ResponseField>
+  
+  <ResponseField name="stock" type="number">
+    Available stock quantity
+  </ResponseField>
+  
+  <ResponseField name="category" type="string">
+    Product category
+  </ResponseField>
+  
+  <ResponseField name="image" type="string">
+    Image URL for the product
+  </ResponseField>
+  
+  <ResponseField name="createdBy" type="string">
+    ID of the admin user who created the product
+  </ResponseField>
+  
+  <ResponseField name="isActive" type="boolean">
+    Whether the product is active
+  </ResponseField>
+  
+  <ResponseField name="createdAt" type="string">
+    ISO 8601 timestamp of creation
+  </ResponseField>
+  
+  <ResponseField name="updatedAt" type="string">
+    ISO 8601 timestamp of last update (automatically updated)
+  </ResponseField>
+</ResponseField>
+
+### Example Request
+
+```bash
+curl -X PATCH https://api.example.com/api/products/507f1f77bcf86cd799439011 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "price": 89.99,
+    "stock": 150
+  }'
+```
+
+### Example Response
+
+```json
+{
+  "message": "Product updated successfully",
+  "product": {
+    "_id": "507f1f77bcf86cd799439011",
+    "name": "Bitcoin Mining Course",
+    "description": "Learn how to mine Bitcoin from scratch",
+    "price": 89.99,
+    "stock": 150,
+    "category": "digital",
+    "image": "https://example.com/images/bitcoin-course.jpg",
+    "createdBy": "507f1f77bcf86cd799439000",
+    "isActive": true,
+    "createdAt": "2026-03-04T10:30:00.000Z",
+    "updatedAt": "2026-03-04T14:45:00.000Z"
+  }
+}
+```
+
+### Error Responses
+
+#### 404 - Not Found
+
+```json
+{
+  "error": "Product not found"
+}
+```
+
+#### 401 - Unauthorized
+
+```json
+{
+  "error": "Authentication required"
+}
+```
+
+#### 403 - Forbidden
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+#### 500 - Internal Server Error
+
+```json
+{
+  "error": "Database connection failed"
+}
+```

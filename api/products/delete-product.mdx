@@ -1,0 +1,89 @@
+---
+title: "Delete Product"
+description: "Permanently delete a product (admin only)"
+---
+
+## DELETE /api/products/:id
+
+Permanently deletes a product from the system. This action cannot be undone.
+
+### Authentication
+
+Required. Must include a valid JWT token in the Authorization header.
+
+### Authorization
+
+Admin role required.
+
+### Request Headers
+
+```
+Authorization: Bearer <jwt_token>
+```
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  The unique identifier of the product to delete
+</ParamField>
+
+### Response
+
+<ResponseField name="message" type="string">
+  Success message confirming the deletion
+</ResponseField>
+
+### Example Request
+
+```bash
+curl -X DELETE https://api.example.com/api/products/507f1f77bcf86cd799439011 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+### Example Response
+
+```json
+{
+  "message": "Product deleted successfully"
+}
+```
+
+### Error Responses
+
+#### 404 - Not Found
+
+```json
+{
+  "error": "Product not found"
+}
+```
+
+#### 401 - Unauthorized
+
+```json
+{
+  "error": "Authentication required"
+}
+```
+
+#### 403 - Forbidden
+
+```json
+{
+  "error": "Admin access required"
+}
+```
+
+#### 500 - Internal Server Error
+
+```json
+{
+  "error": "Database connection failed"
+}
+```
+
+### Notes
+
+- This endpoint performs a hard delete using `findByIdAndDelete`
+- Consider implementing soft deletes by setting `isActive: false` instead for better data retention
+- Any orders or references to this product may be affected by deletion

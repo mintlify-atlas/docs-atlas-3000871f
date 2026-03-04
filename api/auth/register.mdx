@@ -1,0 +1,129 @@
+---
+title: "Register"
+description: "Create a new user account with automatic TRON wallet generation"
+---
+
+## POST /api/auth/register
+
+Creates a new user account and automatically generates a TRON wallet for the user. Upon successful registration, the user is automatically logged in with access and refresh tokens set as HTTP-only cookies.
+
+### Authentication
+
+No authentication required.
+
+### Request Body
+
+<ParamField body="email" type="string" required>
+  User's email address. Must be unique and follow valid email format.
+</ParamField>
+
+<ParamField body="username" type="string" required>
+  Unique username for the account. Minimum 3 characters.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  User's password. Must be at least 8 characters long.
+</ParamField>
+
+<ParamField body="passwordConfirm" type="string" required>
+  Password confirmation. Must match the password field.
+</ParamField>
+
+### Response
+
+<ResponseField name="message" type="string">
+  Success message confirming registration.
+</ResponseField>
+
+<ResponseField name="user" type="object">
+  The newly created user object.
+  
+  <ResponseField name="user.id" type="string">
+    Unique user identifier.
+  </ResponseField>
+  
+  <ResponseField name="user.email" type="string">
+    User's email address.
+  </ResponseField>
+  
+  <ResponseField name="user.username" type="string">
+    User's username.
+  </ResponseField>
+  
+  <ResponseField name="user.role" type="string">
+    User's role (default: "user").
+  </ResponseField>
+  
+  <ResponseField name="user.wallet" type="object">
+    TRON wallet information.
+    
+    <ResponseField name="user.wallet.address" type="string">
+      TRON wallet address (base58 format).
+    </ResponseField>
+    
+    <ResponseField name="user.wallet.balance" type="number">
+      Current wallet balance.
+    </ResponseField>
+  </ResponseField>
+</ResponseField>
+
+### Cookies Set
+
+- `accessToken` - JWT access token (HTTP-only, 7 days expiry)
+- `refreshToken` - JWT refresh token (HTTP-only, 7 days expiry)
+
+### Example Request
+
+```json
+{
+  "email": "user@example.com",
+  "username": "johndoe",
+  "password": "SecurePass123",
+  "passwordConfirm": "SecurePass123"
+}
+```
+
+### Example Response
+
+```json
+{
+  "message": "User registered successfully",
+  "user": {
+    "id": "507f1f77bcf86cd799439011",
+    "email": "user@example.com",
+    "username": "johndoe",
+    "role": "user",
+    "wallet": {
+      "address": "TRX7qS7n9qJCyXPZp3nYbH6KdQ3fPgDq8f",
+      "balance": 0
+    }
+  }
+}
+```
+
+### Error Responses
+
+<ResponseField name="error" type="string">
+  Error message describing what went wrong.
+</ResponseField>
+
+#### 400 Bad Request
+
+- **All fields are required** - One or more required fields are missing
+- **Passwords do not match** - Password and passwordConfirm don't match
+- **Password must be at least 8 characters** - Password is too short
+- **Email already registered** - An account with this email already exists
+
+#### 500 Internal Server Error
+
+- Server error with error message details
+
+### Notes
+
+- Email addresses are automatically converted to lowercase
+- Email must match the pattern: `/^\w+([-.]?\w+)*@\w+([-.]?\w+)*(\.\w{2,3})+$/`
+- Username must be at least 3 characters long
+- Password is hashed using bcrypt before storage
+- A TRON wallet is automatically created for each new user
+- The private key is securely stored in the database (encrypted storage recommended for production)
+- Users are set to "active" status by default (`isActive: true`)

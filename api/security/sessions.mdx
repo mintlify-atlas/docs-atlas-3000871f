@@ -1,0 +1,153 @@
+---
+title: 'Session Management'
+description: 'Manage active user sessions and devices'
+---
+
+## Get Active Sessions
+
+Retrieve all active sessions for the authenticated user.
+
+<CodeGroup>
+```bash GET /api/sessions
+curl -X GET https://api.cryptoshop.com/api/sessions \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+### Response
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="sessions" type="array" required>
+  Array of session objects sorted by last active time (most recent first)
+  
+  <Expandable title="Session Object">
+    <ResponseField name="_id" type="string">
+      Session ID
+    </ResponseField>
+    
+    <ResponseField name="userId" type="string">
+      User ID associated with the session
+    </ResponseField>
+    
+    <ResponseField name="device" type="string">
+      Device name or identifier
+    </ResponseField>
+    
+    <ResponseField name="ipAddress" type="string">
+      IP address from which the session was created
+    </ResponseField>
+    
+    <ResponseField name="userAgent" type="string">
+      Browser/client user agent string
+    </ResponseField>
+    
+    <ResponseField name="lastActive" type="string">
+      Timestamp of last activity in this session
+    </ResponseField>
+    
+    <ResponseField name="isActive" type="boolean">
+      Whether the session is currently active
+    </ResponseField>
+    
+    <ResponseField name="createdAt" type="string">
+      Session creation timestamp
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "success": true,
+  "sessions": [
+    {
+      "_id": "648a1234567890abcdef1234",
+      "userId": "648a1234567890abcdef5678",
+      "device": "Chrome on Windows",
+      "ipAddress": "192.168.1.100",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36...",
+      "lastActive": "2024-03-15T12:45:00.000Z",
+      "isActive": true,
+      "createdAt": "2024-03-15T09:30:00.000Z"
+    },
+    {
+      "_id": "648a1234567890abcdef5678",
+      "userId": "648a1234567890abcdef5678",
+      "device": "Safari on iPhone",
+      "ipAddress": "192.168.1.101",
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)...",
+      "lastActive": "2024-03-15T11:20:00.000Z",
+      "isActive": true,
+      "createdAt": "2024-03-14T18:15:00.000Z"
+    }
+  ]
+}
+```
+</ResponseExample>
+
+---
+
+## Delete Session
+
+Terminate a specific session by its ID. Useful for logging out from a specific device.
+
+<CodeGroup>
+```bash DELETE /api/sessions/:id
+curl -X DELETE https://api.cryptoshop.com/api/sessions/648a1234567890abcdef1234 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  The session ID to delete
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Success message
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "success": true,
+  "message": "Session terminated successfully"
+}
+```
+</ResponseExample>
+
+### Error Responses
+
+<ResponseExample>
+```json 404 Not Found
+{
+  "success": false,
+  "error": "Session not found"
+}
+```
+
+```json 403 Forbidden
+{
+  "success": false,
+  "error": "Unauthorized"
+}
+```
+</ResponseExample>
+
+<Warning>
+  You can only delete your own sessions. Attempting to delete another user's session will return a 403 Forbidden error.
+</Warning>
+
+<Tip>
+  Use this endpoint to implement a "Sign out from all devices" feature by deleting all sessions except the current one.
+</Tip>

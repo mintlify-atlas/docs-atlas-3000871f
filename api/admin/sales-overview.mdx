@@ -1,0 +1,123 @@
+---
+title: Sales Overview
+description: Retrieve paginated sales data with optional status filtering
+---
+
+## Get Sales
+
+<RequestExample>
+```http
+GET /api/admin/sales?status=completed&limit=10&page=1
+```
+</RequestExample>
+
+Retrieves a paginated list of orders (sales) with optional filtering by status.
+
+**Authentication:** Admin access required
+
+### Query Parameters
+
+<ParamField query="status" type="string" optional>
+  Filter orders by status (e.g., "completed", "pending", "refunded")
+</ParamField>
+
+<ParamField query="limit" type="number" default="10" optional>
+  Number of orders to return per page
+</ParamField>
+
+<ParamField query="page" type="number" default="1" optional>
+  Page number for pagination
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="sales" type="array">
+  Array of order objects with populated user information
+  <Expandable title="properties">
+    <ResponseField name="orderId" type="string">
+      Order identifier
+    </ResponseField>
+    <ResponseField name="userId" type="object">
+      User object containing username and email
+    </ResponseField>
+    <ResponseField name="total" type="number">
+      Order total amount
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      Order status (completed, pending, refunded, etc.)
+    </ResponseField>
+    <ResponseField name="createdAt" type="string">
+      ISO 8601 timestamp of order creation
+    </ResponseField>
+    <ResponseField name="txHash" type="string">
+      Blockchain transaction hash
+    </ResponseField>
+    <ResponseField name="products" type="array">
+      Array of products included in the order
+    </ResponseField>
+    <ResponseField name="walletAddress" type="string">
+      Customer's wallet address used for payment
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="pagination" type="object">
+  <Expandable title="properties">
+    <ResponseField name="total" type="number">
+      Total number of orders matching the query
+    </ResponseField>
+    <ResponseField name="page" type="number">
+      Current page number
+    </ResponseField>
+    <ResponseField name="pages" type="number">
+      Total number of pages available
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Response Example
+
+```json
+{
+  "success": true,
+  "sales": [
+    {
+      "orderId": "ORD-123456",
+      "userId": {
+        "username": "john_doe",
+        "email": "john@example.com"
+      },
+      "total": 299.99,
+      "status": "completed",
+      "createdAt": "2026-03-04T10:30:00.000Z",
+      "txHash": "0xabc123def456...",
+      "products": [
+        {
+          "productId": "prod123",
+          "name": "Premium Package",
+          "price": 299.99,
+          "quantity": 1
+        }
+      ],
+      "walletAddress": "TXYZabc123..."
+    }
+  ],
+  "pagination": {
+    "total": 245,
+    "page": 1,
+    "pages": 25
+  }
+}
+```
+
+### Error Response
+
+```json
+{
+  "error": "Error message"
+}
+```

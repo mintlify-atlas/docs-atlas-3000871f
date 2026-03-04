@@ -1,0 +1,233 @@
+---
+title: 'Get Orders'
+description: 'Retrieve orders for the authenticated user with pagination and filtering'
+---
+
+## GET /api/orders
+
+Retrieves all orders for the authenticated user with pagination, filtering, and statistics.
+
+### Authentication
+
+Requires JWT authentication token in the Authorization header.
+
+### Query Parameters
+
+<ParamField query="status" type="string">
+  Filter by order status. Valid values: `pending`, `completed`, `failed`, `cancelled`, `refunded`
+</ParamField>
+
+<ParamField query="limit" type="number" default="10">
+  Number of orders per page (default: 10)
+</ParamField>
+
+<ParamField query="page" type="number" default="1">
+  Page number for pagination (default: 1)
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="orders" type="array">
+  Array of order objects sorted by creation date (newest first)
+  
+  <ResponseField name="_id" type="string">
+    Order MongoDB ObjectId
+  </ResponseField>
+  
+  <ResponseField name="orderId" type="string">
+    Human-readable order ID (format: #TRX-{number})
+  </ResponseField>
+  
+  <ResponseField name="userId" type="string">
+    User MongoDB ObjectId
+  </ResponseField>
+  
+  <ResponseField name="products" type="array">
+    Array of ordered products with details
+  </ResponseField>
+  
+  <ResponseField name="subtotal" type="number">
+    Sum of all product prices
+  </ResponseField>
+  
+  <ResponseField name="networkFee" type="number">
+    TRC-20 network fee
+  </ResponseField>
+  
+  <ResponseField name="total" type="number">
+    Total amount
+  </ResponseField>
+  
+  <ResponseField name="status" type="string">
+    Current order status
+  </ResponseField>
+  
+  <ResponseField name="transactionHash" type="string">
+    Blockchain transaction hash (if payment submitted)
+  </ResponseField>
+  
+  <ResponseField name="walletAddress" type="string">
+    User's wallet address
+  </ResponseField>
+  
+  <ResponseField name="merchantAddress" type="string">
+    Merchant's wallet address
+  </ResponseField>
+  
+  <ResponseField name="createdAt" type="string">
+    ISO 8601 timestamp of order creation
+  </ResponseField>
+  
+  <ResponseField name="updatedAt" type="string">
+    ISO 8601 timestamp of last update
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="stats" type="object">
+  Order statistics for the user
+  
+  <ResponseField name="total" type="number">
+    Total number of orders
+  </ResponseField>
+  
+  <ResponseField name="pending" type="number">
+    Number of pending orders
+  </ResponseField>
+  
+  <ResponseField name="completed" type="number">
+    Number of completed orders
+  </ResponseField>
+  
+  <ResponseField name="refunded" type="number">
+    Number of refunded orders
+  </ResponseField>
+  
+  <ResponseField name="failed" type="number">
+    Number of failed orders
+  </ResponseField>
+  
+  <ResponseField name="cancelled" type="number">
+    Number of cancelled orders
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="pagination" type="object">
+  Pagination metadata
+  
+  <ResponseField name="total" type="number">
+    Total number of orders matching the filter
+  </ResponseField>
+  
+  <ResponseField name="page" type="number">
+    Current page number
+  </ResponseField>
+  
+  <ResponseField name="pages" type="number">
+    Total number of pages
+  </ResponseField>
+</ResponseField>
+
+### Example Request
+
+```bash
+# Get all orders
+curl -X GET https://api.cryptoshop.com/api/orders \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Get pending orders only
+curl -X GET "https://api.cryptoshop.com/api/orders?status=pending" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Get page 2 with 20 orders per page
+curl -X GET "https://api.cryptoshop.com/api/orders?limit=20&page=2" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### Example Response
+
+```json
+{
+  "success": true,
+  "orders": [
+    {
+      "_id": "507f1f77bcf86cd799439011",
+      "orderId": "#TRX-5",
+      "userId": "507f191e810c19729de860ea",
+      "products": [
+        {
+          "productId": "507f1f77bcf86cd799439011",
+          "name": "iPhone 14 Pro",
+          "price": 999,
+          "quantity": 1,
+          "color": "black"
+        }
+      ],
+      "subtotal": 999,
+      "networkFee": -0.01,
+      "total": 998.99,
+      "status": "completed",
+      "transactionHash": "0x1234567890abcdef",
+      "walletAddress": "TUserWalletAddress123",
+      "merchantAddress": "TMerchantWalletAddress456",
+      "createdAt": "2026-03-04T10:30:00.000Z",
+      "updatedAt": "2026-03-04T10:35:00.000Z"
+    },
+    {
+      "_id": "507f1f77bcf86cd799439012",
+      "orderId": "#TRX-4",
+      "userId": "507f191e810c19729de860ea",
+      "products": [
+        {
+          "productId": "507f191e810c19729de860eb",
+          "name": "AirPods Pro",
+          "price": 249,
+          "quantity": 2,
+          "color": null
+        }
+      ],
+      "subtotal": 498,
+      "networkFee": -0.01,
+      "total": 497.99,
+      "status": "pending",
+      "transactionHash": null,
+      "walletAddress": "TUserWalletAddress123",
+      "merchantAddress": "TMerchantWalletAddress456",
+      "createdAt": "2026-03-03T14:20:00.000Z",
+      "updatedAt": "2026-03-03T14:20:00.000Z"
+    }
+  ],
+  "stats": {
+    "total": 12,
+    "pending": 1,
+    "completed": 8,
+    "refunded": 1,
+    "failed": 2,
+    "cancelled": 0
+  },
+  "pagination": {
+    "total": 12,
+    "page": 1,
+    "pages": 2
+  }
+}
+```
+
+### Error Responses
+
+**500 Internal Server Error**
+```json
+{
+  "error": "Database connection error"
+}
+```
+
+### Important Notes
+
+- Orders are returned sorted by creation date (newest first)
+- Statistics include counts for all order statuses, regardless of the status filter
+- Only the authenticated user's orders are returned
+- Pagination is zero-indexed internally but page numbers start from 1 in the API

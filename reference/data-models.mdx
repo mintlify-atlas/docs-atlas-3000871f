@@ -1,0 +1,555 @@
+---
+title: Data Models
+description: Complete reference for database schemas and models used in Crypto Shop Backend
+---
+
+## Overview
+
+The Crypto Shop Backend uses MongoDB with Mongoose for data persistence. This page documents all database models, their schemas, relationships, and business logic.
+
+---
+
+## User Model
+
+Represents user accounts with authentication, wallet, and security features.
+
+**Location:** `src/models/User.js`
+
+### Schema
+
+<ResponseField name="email" type="string" required>
+  User's email address (unique, lowercase)
+</ResponseField>
+
+<ResponseField name="username" type="string" required>
+  Username (unique, minimum 3 characters)
+</ResponseField>
+
+<ResponseField name="password" type="string" required>
+  Hashed password (minimum 8 characters, not selected by default)
+</ResponseField>
+
+<ResponseField name="role" type="string" default="user">
+  User role: `user` or `admin`
+</ResponseField>
+
+<ResponseField name="wallet" type="object">
+  TRON wallet information
+  <Expandable>
+    <ResponseField name="address" type="string">
+      TRON wallet address
+    </ResponseField>
+    <ResponseField name="privateKey" type="string">
+      Encrypted wallet private key
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="phone" type="string" default="null">
+  User's phone number (optional)
+</ResponseField>
+
+<ResponseField name="country" type="string" default="null">
+  User's country (optional)
+</ResponseField>
+
+<ResponseField name="recoveryEmail" type="string" default="null">
+  Recovery email address (optional)
+</ResponseField>
+
+<ResponseField name="twoFactorEnabled" type="boolean" default="false">
+  Whether 2FA is enabled
+</ResponseField>
+
+<ResponseField name="twoFactorSecret" type="string" default="null">
+  2FA secret key (encrypted)
+</ResponseField>
+
+<ResponseField name="isActive" type="boolean" default="true">
+  Whether the user account is active
+</ResponseField>
+
+<ResponseField name="lastLogin" type="Date">
+  Timestamp of last successful login
+</ResponseField>
+
+<ResponseField name="createdAt" type="Date" default="Date.now">
+  Account creation timestamp
+</ResponseField>
+
+<ResponseField name="updatedAt" type="Date" default="Date.now">
+  Last account update timestamp
+</ResponseField>
+
+### Methods
+
+#### `matchPassword(enteredPassword)`
+
+Compares a plain-text password with the hashed password.
+
+```javascript
+const isMatch = await user.matchPassword('password123');
+```
+
+**Parameters:**
+- `enteredPassword` (string) - Plain-text password to verify
+
+**Returns:** `Promise<boolean>` - True if password matches
+
+### Hooks
+
+#### Pre-save Hook
+
+Automatically hashes the password before saving if it has been modified.
+
+```javascript
+userSchema.pre('save', async function(next) {
+  if (!this.isModified('password')) return next();
+  
+  const salt = await bcryptjs.genSalt(10);
+  this.password = await bcryptjs.hash(this.password, salt);
+  next();
+});
+```
+
+### Example Document
+
+```json
+{
+  "_id": "507f1f77bcf86cd799439011",
+  "email": "user@example.com",
+  "username": "johndoe",
+  "password": "$2a$10$...",
+  "role": "user",
+  "wallet": {
+    "address": "TYourWalletAddress123456789",
+    "privateKey": "encrypted_private_key"
+  },
+  "phone": "+1234567890",
+  "country": "US",
+  "recoveryEmail": "recovery@example.com",
+  "twoFactorEnabled": false,
+  "twoFactorSecret": null,
+  "isActive": true,
+  "lastLogin": "2026-03-04T10:30:00.000Z",
+  "createdAt": "2026-01-15T08:00:00.000Z",
+  "updatedAt": "2026-03-04T10:30:00.000Z"
+}
+```
+
+---
+
+## Order Model
+
+Represents customer orders with products, pricing, and payment status.
+
+**Location:** `src/models/Order.js`
+
+### Schema
+
+<ResponseField name="orderId" type="string" required>
+  Auto-generated order ID (format: `#TRX-{number}`)
+</ResponseField>
+
+<ResponseField name="userId" type="ObjectId" required>
+  Reference to User model
+</ResponseField>
+
+<ResponseField name="products" type="array" required>
+  Array of products in the order
+  <Expandable>
+    <ResponseField name="productId" type="ObjectId" required>
+      Reference to Product model
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Product name (snapshot at order time)
+    </ResponseField>
+    <ResponseField name="price" type="number">
+      Product price (snapshot at order time)
+    </ResponseField>
+    <ResponseField name="quantity" type="number" required>
+      Quantity ordered (minimum 1)
+    </ResponseField>
+    <ResponseField name="color" type="string">
+      Product color selection (optional)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="subtotal" type="number" required>
+  Order subtotal before fees and discounts
+</ResponseField>
+
+<ResponseField name="networkFee" type="number" default="-0.01">
+  TRON network transaction fee
+</ResponseField>
+
+<ResponseField name="discount" type="number" default="0">
+  Discount amount applied
+</ResponseField>
+
+<ResponseField name="total" type="number" required>
+  Final total amount (subtotal + networkFee - discount)
+</ResponseField>
+
+<ResponseField name="status" type="string" default="pending">
+  Order status: `pending`, `completed`, `refunded`, `failed`, `cancelled`
+</ResponseField>
+
+<ResponseField name="paymentMethod" type="string" default="TRC-20">
+  Payment method used
+</ResponseField>
+
+<ResponseField name="transactionHash" type="string" default="null">
+  TRON blockchain transaction hash
+</ResponseField>
+
+<ResponseField name="walletAddress" type="string" required>
+  Customer's wallet address
+</ResponseField>
+
+<ResponseField name="merchantAddress" type="string" required>
+  Merchant's wallet address (payment destination)
+</ResponseField>
+
+<ResponseField name="createdAt" type="Date" default="Date.now">
+  Order creation timestamp
+</ResponseField>
+
+<ResponseField name="updatedAt" type="Date" default="Date.now">
+  Last order update timestamp
+</ResponseField>
+
+### Hooks
+
+#### Pre-save Hook
+
+Auto-generates sequential order IDs.
+
+```javascript
+orderSchema.pre('save', async function(next) {
+  if (!this.isNew) return next();
+  
+  const lastOrder = await mongoose.model('Order').findOne().sort({ createdAt: -1 });
+  const lastNumber = lastOrder ? parseInt(lastOrder.orderId.replace('#TRX-', '')) : 0;
+  this.orderId = `#TRX-${lastNumber + 1}`;
+  next();
+});
+```
+
+### Example Document
+
+```json
+{
+  "_id": "507f1f77bcf86cd799439012",
+  "orderId": "#TRX-1001",
+  "userId": "507f1f77bcf86cd799439011",
+  "products": [
+    {
+      "productId": "507f1f77bcf86cd799439013",
+      "name": "Crypto Hardware Wallet",
+      "price": 99.99,
+      "quantity": 1,
+      "color": "Black"
+    }
+  ],
+  "subtotal": 99.99,
+  "networkFee": -0.01,
+  "discount": 0,
+  "total": 99.98,
+  "status": "completed",
+  "paymentMethod": "TRC-20",
+  "transactionHash": "abc123def456...",
+  "walletAddress": "TCustomerWalletAddress",
+  "merchantAddress": "TMerchantWalletAddress",
+  "createdAt": "2026-03-04T09:00:00.000Z",
+  "updatedAt": "2026-03-04T09:15:00.000Z"
+}
+```
+
+---
+
+## Product Model
+
+Represents products available for purchase.
+
+**Location:** `src/models/Product.js`
+
+### Schema
+
+<ResponseField name="name" type="string" required>
+  Product name (trimmed)
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  Product description
+</ResponseField>
+
+<ResponseField name="price" type="number" required>
+  Product price in TRX (minimum 0)
+</ResponseField>
+
+<ResponseField name="stock" type="number" default="0">
+  Available stock quantity (minimum 0)
+</ResponseField>
+
+<ResponseField name="category" type="string" required>
+  Product category: `digital`, `physical`, or `service`
+</ResponseField>
+
+<ResponseField name="image" type="string" default="null">
+  Product image URL
+</ResponseField>
+
+<ResponseField name="createdBy" type="ObjectId" required>
+  Reference to User (admin) who created the product
+</ResponseField>
+
+<ResponseField name="isActive" type="boolean" default="true">
+  Whether the product is active and available
+</ResponseField>
+
+<ResponseField name="createdAt" type="Date" default="Date.now">
+  Product creation timestamp
+</ResponseField>
+
+<ResponseField name="updatedAt" type="Date" default="Date.now">
+  Last product update timestamp
+</ResponseField>
+
+### Example Document
+
+```json
+{
+  "_id": "507f1f77bcf86cd799439013",
+  "name": "Crypto Hardware Wallet",
+  "description": "Secure cold storage wallet for cryptocurrency",
+  "price": 99.99,
+  "stock": 50,
+  "category": "physical",
+  "image": "https://example.com/images/wallet.jpg",
+  "createdBy": "507f1f77bcf86cd799439010",
+  "isActive": true,
+  "createdAt": "2026-02-01T10:00:00.000Z",
+  "updatedAt": "2026-03-01T14:30:00.000Z"
+}
+```
+
+---
+
+## Transaction Model
+
+Represents blockchain transactions for payments and refunds.
+
+**Location:** `src/models/Transaction.js`
+
+### Schema
+
+<ResponseField name="userId" type="ObjectId" required>
+  Reference to User model
+</ResponseField>
+
+<ResponseField name="orderId" type="ObjectId" default="null">
+  Reference to Order model (null for non-purchase transactions)
+</ResponseField>
+
+<ResponseField name="type" type="string" required>
+  Transaction type: `purchase`, `refund`, `deposit`, or `withdrawal`
+</ResponseField>
+
+<ResponseField name="amount" type="number" required>
+  Transaction amount in TRX
+</ResponseField>
+
+<ResponseField name="currency" type="string" default="TRX">
+  Currency code
+</ResponseField>
+
+<ResponseField name="network" type="string" default="TRC-20">
+  Blockchain network
+</ResponseField>
+
+<ResponseField name="transactionHash" type="string" default="null">
+  Blockchain transaction hash
+</ResponseField>
+
+<ResponseField name="fromAddress" type="string" required>
+  Sender wallet address
+</ResponseField>
+
+<ResponseField name="toAddress" type="string" required>
+  Recipient wallet address
+</ResponseField>
+
+<ResponseField name="status" type="string" default="pending">
+  Transaction status: `pending`, `confirmed`, or `failed`
+</ResponseField>
+
+<ResponseField name="confirmations" type="number" default="0">
+  Number of blockchain confirmations
+</ResponseField>
+
+<ResponseField name="createdAt" type="Date" default="Date.now">
+  Transaction creation timestamp
+</ResponseField>
+
+<ResponseField name="updatedAt" type="Date" default="Date.now">
+  Last transaction update timestamp
+</ResponseField>
+
+### Example Document
+
+```json
+{
+  "_id": "507f1f77bcf86cd799439014",
+  "userId": "507f1f77bcf86cd799439011",
+  "orderId": "507f1f77bcf86cd799439012",
+  "type": "purchase",
+  "amount": 99.98,
+  "currency": "TRX",
+  "network": "TRC-20",
+  "transactionHash": "abc123def456...",
+  "fromAddress": "TCustomerWalletAddress",
+  "toAddress": "TMerchantWalletAddress",
+  "status": "confirmed",
+  "confirmations": 19,
+  "createdAt": "2026-03-04T09:10:00.000Z",
+  "updatedAt": "2026-03-04T09:15:00.000Z"
+}
+```
+
+---
+
+## Session Model
+
+Tracks user sessions for security and auditing.
+
+**Location:** `src/models/Session.js`
+
+### Schema
+
+<ResponseField name="userId" type="ObjectId" required>
+  Reference to User model
+</ResponseField>
+
+<ResponseField name="device" type="string">
+  Device identifier
+</ResponseField>
+
+<ResponseField name="ipAddress" type="string">
+  Client IP address
+</ResponseField>
+
+<ResponseField name="userAgent" type="string">
+  Browser/client user agent string
+</ResponseField>
+
+<ResponseField name="lastActive" type="Date" default="Date.now">
+  Last activity timestamp
+</ResponseField>
+
+<ResponseField name="isActive" type="boolean" default="true">
+  Whether the session is currently active
+</ResponseField>
+
+<ResponseField name="createdAt" type="Date" default="Date.now">
+  Session creation timestamp
+</ResponseField>
+
+### Example Document
+
+```json
+{
+  "_id": "507f1f77bcf86cd799439015",
+  "userId": "507f1f77bcf86cd799439011",
+  "device": "Desktop",
+  "ipAddress": "192.168.1.100",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)...",
+  "lastActive": "2026-03-04T10:30:00.000Z",
+  "isActive": true,
+  "createdAt": "2026-03-04T08:00:00.000Z"
+}
+```
+
+---
+
+## Model Relationships
+
+```mermaid
+erDiagram
+    USER ||--o{ ORDER : places
+    USER ||--o{ TRANSACTION : makes
+    USER ||--o{ SESSION : has
+    USER ||--o{ PRODUCT : creates
+    ORDER ||--o{ TRANSACTION : has
+    ORDER }o--o{ PRODUCT : contains
+    
+    USER {
+        ObjectId _id PK
+        string email UK
+        string username UK
+        string role
+    }
+    
+    ORDER {
+        ObjectId _id PK
+        string orderId UK
+        ObjectId userId FK
+        string status
+        number total
+    }
+    
+    PRODUCT {
+        ObjectId _id PK
+        string name
+        number price
+        ObjectId createdBy FK
+    }
+    
+    TRANSACTION {
+        ObjectId _id PK
+        ObjectId userId FK
+        ObjectId orderId FK
+        string type
+        string status
+    }
+    
+    SESSION {
+        ObjectId _id PK
+        ObjectId userId FK
+        boolean isActive
+    }
+```
+
+---
+
+## Indexing Recommendations
+
+For optimal performance, create these indexes:
+
+```javascript
+// User indexes
+db.users.createIndex({ email: 1 }, { unique: true })
+db.users.createIndex({ username: 1 }, { unique: true })
+db.users.createIndex({ 'wallet.address': 1 })
+
+// Order indexes
+db.orders.createIndex({ orderId: 1 }, { unique: true })
+db.orders.createIndex({ userId: 1, status: 1 })
+db.orders.createIndex({ status: 1, createdAt: -1 })
+db.orders.createIndex({ transactionHash: 1 })
+
+// Transaction indexes
+db.transactions.createIndex({ userId: 1, createdAt: -1 })
+db.transactions.createIndex({ orderId: 1 })
+db.transactions.createIndex({ transactionHash: 1 })
+db.transactions.createIndex({ status: 1 })
+
+// Product indexes
+db.products.createIndex({ category: 1, isActive: 1 })
+db.products.createIndex({ name: 'text', description: 'text' })
+
+// Session indexes
+db.sessions.createIndex({ userId: 1, isActive: 1 })
+db.sessions.createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000 }) // 30 days
+```

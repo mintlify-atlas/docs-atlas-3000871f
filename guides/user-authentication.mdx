@@ -1,0 +1,406 @@
+---
+title: User Authentication
+description: Implement user registration, login, logout, and token refresh in the Crypto Shop Backend
+---
+
+This guide explains how to authenticate users using JWT tokens with HTTP-only cookies. The authentication system automatically creates a TRON wallet for each new user.
+
+## Authentication Flow
+
+The API uses JWT tokens stored in HTTP-only cookies:
+- **Access Token**: Short-lived token for API requests (stored in `accessToken` cookie)
+- **Refresh Token**: Long-lived token for refreshing access tokens (stored in `refreshToken` cookie)
+
+## User Registration
+
+Register a new user account and automatically create a TRON wallet.
+
+### Endpoint
+
+```
+POST /api/auth/register
+```
+
+### Request Body
+
+<CodeGroup>
+```json Request
+{
+  "email": "user@example.com",
+  "username": "johndoe",
+  "password": "SecurePassword123",
+  "passwordConfirm": "SecurePassword123"
+}
+```
+</CodeGroup>
+
+### Validation Rules
+
+- All fields are required
+- Password must be at least 8 characters
+- Password and passwordConfirm must match
+- Email must be unique and valid format
+- Username must be unique and at least 3 characters
+
+### Response
+
+<CodeGroup>
+```json 201 Success
+{
+  "message": "User registered successfully",
+  "user": {
+    "id": "507f1f77bcf86cd799439011",
+    "email": "user@example.com",
+    "username": "johndoe",
+    "role": "user",
+    "wallet": {
+      "address": "TYwXGhKhqPTbLvRPFdvZnXqcqN4kVy7ABC",
+      "balance": 0
+    }
+  }
+}
+```
+
+```json 400 Error
+{
+  "error": "Email already registered"
+}
+```
+</CodeGroup>
+
+<Note>
+The response sets two HTTP-only cookies: `accessToken` and `refreshToken`. These cookies are automatically sent with subsequent requests.
+</Note>
+
+### Implementation Example
+
+<CodeGroup>
+```javascript fetch
+const response = await fetch('http://localhost:3000/api/auth/register', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  credentials: 'include', // Important: Include cookies
+  body: JSON.stringify({
+    email: 'user@example.com',
+    username: 'johndoe',
+    password: 'SecurePassword123',
+    passwordConfirm: 'SecurePassword123'
+  })
+});
+
+const data = await response.json();
+console.log(data.user);
+```
+
+```javascript axios
+import axios from 'axios';
+
+const { data } = await axios.post(
+  'http://localhost:3000/api/auth/register',
+  {
+    email: 'user@example.com',
+    username: 'johndoe',
+    password: 'SecurePassword123',
+    passwordConfirm: 'SecurePassword123'
+  },
+  { withCredentials: true } // Important: Include cookies
+);
+
+console.log(data.user);
+```
+</CodeGroup>
+
+## User Login
+
+Authenticate an existing user with email and password.
+
+### Endpoint
+
+```
+POST /api/auth/login
+```
+
+### Request Body
+
+<CodeGroup>
+```json Request
+{
+  "email": "user@example.com",
+  "password": "SecurePassword123"
+}
+```
+</CodeGroup>
+
+### Response
+
+<CodeGroup>
+```json 200 Success
+{
+  "message": "Login successful",
+  "user": {
+    "id": "507f1f77bcf86cd799439011",
+    "email": "user@example.com",
+    "username": "johndoe",
+    "role": "user",
+    "wallet": "TYwXGhKhqPTbLvRPFdvZnXqcqN4kVy7ABC"
+  }
+}
+```
+
+```json 401 Error
+{
+  "error": "Invalid email or password"
+}
+```
+</CodeGroup>
+
+### Implementation Example
+
+<CodeGroup>
+```javascript fetch
+const response = await fetch('http://localhost:3000/api/auth/login', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  credentials: 'include',
+  body: JSON.stringify({
+    email: 'user@example.com',
+    password: 'SecurePassword123'
+  })
+});
+
+const data = await response.json();
+```
+
+```javascript axios
+const { data } = await axios.post(
+  'http://localhost:3000/api/auth/login',
+  {
+    email: 'user@example.com',
+    password: 'SecurePassword123'
+  },
+  { withCredentials: true }
+);
+```
+</CodeGroup>
+
+## Get User Profile
+
+Retrieve the authenticated user's profile information.
+
+### Endpoint
+
+```
+GET /api/auth/profile
+```
+
+<Note>
+This endpoint requires authentication. The access token cookie must be present.
+</Note>
+
+### Response
+
+<CodeGroup>
+```json 200 Success
+{
+  "user": {
+    "id": "507f1f77bcf86cd799439011",
+    "email": "user@example.com",
+    "username": "johndoe",
+    "role": "user",
+    "wallet": "TYwXGhKhqPTbLvRPFdvZnXqcqN4kVy7ABC",
+    "createdAt": "2024-01-15T10:30:00.000Z",
+    "lastLogin": "2024-01-20T14:22:00.000Z"
+  }
+}
+```
+</CodeGroup>
+
+## Refresh Access Token
+
+Generate a new access token using the refresh token when the access token expires.
+
+### Endpoint
+
+```
+POST /api/auth/refresh
+```
+
+### Response
+
+<CodeGroup>
+```json 200 Success
+{
+  "message": "Token refreshed"
+}
+```
+
+```json 401 Error
+{
+  "error": "Invalid refresh token"
+}
+```
+</CodeGroup>
+
+### Implementation Example
+
+<CodeGroup>
+```javascript fetch
+const response = await fetch('http://localhost:3000/api/auth/refresh', {
+  method: 'POST',
+  credentials: 'include'
+});
+
+if (response.ok) {
+  // New access token is set in cookie
+  console.log('Token refreshed successfully');
+}
+```
+
+```javascript axios
+try {
+  await axios.post(
+    'http://localhost:3000/api/auth/refresh',
+    {},
+    { withCredentials: true }
+  );
+  console.log('Token refreshed successfully');
+} catch (error) {
+  console.error('Refresh failed:', error);
+}
+```
+</CodeGroup>
+
+## Logout
+
+Log out the current user and clear authentication cookies.
+
+### Endpoint
+
+```
+POST /api/auth/logout
+```
+
+### Response
+
+<CodeGroup>
+```json 200 Success
+{
+  "message": "Logout successful"
+}
+```
+</CodeGroup>
+
+### Implementation Example
+
+<CodeGroup>
+```javascript fetch
+const response = await fetch('http://localhost:3000/api/auth/logout', {
+  method: 'POST',
+  credentials: 'include'
+});
+
+const data = await response.json();
+console.log(data.message);
+```
+
+```javascript axios
+const { data } = await axios.post(
+  'http://localhost:3000/api/auth/logout',
+  {},
+  { withCredentials: true }
+);
+
+console.log(data.message);
+```
+</CodeGroup>
+
+## Cookie Configuration
+
+Authentication cookies are configured with the following settings from `src/api/auth/register.js:5`:
+
+```javascript
+const COOKIE_OPTIONS = {
+  httpOnly: true,                              // Prevents JavaScript access
+  secure: process.env.NODE_ENV === 'production', // HTTPS only in production
+  sameSite: 'strict',                          // CSRF protection
+  maxAge: 7 * 24 * 60 * 60 * 1000             // 7 days
+};
+```
+
+## Complete Authentication Flow
+
+<Steps>
+  <Step title="Register or Login">
+    Call `/api/auth/register` or `/api/auth/login` with credentials. The server sets `accessToken` and `refreshToken` cookies.
+  </Step>
+  
+  <Step title="Make Authenticated Requests">
+    Include `credentials: 'include'` (fetch) or `withCredentials: true` (axios) in all API requests. The cookies are automatically sent.
+  </Step>
+  
+  <Step title="Handle Token Expiration">
+    When you receive a 401 error, call `/api/auth/refresh` to get a new access token, then retry the original request.
+  </Step>
+  
+  <Step title="Logout">
+    Call `/api/auth/logout` to clear cookies and end the session.
+  </Step>
+</Steps>
+
+## Error Handling
+
+<CodeGroup>
+```javascript Complete Example
+class AuthService {
+  async login(email, password) {
+    try {
+      const response = await fetch('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Login failed:', error.message);
+      throw error;
+    }
+  }
+
+  async refreshToken() {
+    try {
+      const response = await fetch('http://localhost:3000/api/auth/refresh', {
+        method: 'POST',
+        credentials: 'include'
+      });
+
+      if (!response.ok) {
+        throw new Error('Token refresh failed');
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Refresh failed:', error.message);
+      return false;
+    }
+  }
+
+  async logout() {
+    await fetch('http://localhost:3000/api/auth/logout', {
+      method: 'POST',
+      credentials: 'include'
+    });
+  }
+}
+```
+</CodeGroup>

@@ -1,0 +1,115 @@
+---
+title: 'Wallet Endpoints'
+description: 'Manage user wallets and TRX transfers'
+---
+
+## Get Wallet Balance
+
+Retrieve the TRX balance for the authenticated user's wallet.
+
+<CodeGroup>
+```bash GET /api/wallets/balance
+curl -X GET https://api.cryptoshop.com/api/wallets/balance \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+### Response
+
+<ResponseField name="address" type="string" required>
+  The wallet address
+</ResponseField>
+
+<ResponseField name="balance" type="number" required>
+  The TRX balance in the wallet
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "address": "TGzz8gjYiYRqpfmDwnLxfgPuLVNmpCswVp",
+  "balance": 150.5
+}
+```
+</ResponseExample>
+
+---
+
+## Send TRX
+
+Send TRX from the authenticated user's wallet to another address.
+
+<CodeGroup>
+```bash POST /api/wallets/send-trx
+curl -X POST https://api.cryptoshop.com/api/wallets/send-trx \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "toAddress": "TGzz8gjYiYRqpfmDwnLxfgPuLVNmpCswVp",
+    "amount": 50
+  }'
+```
+</CodeGroup>
+
+### Request Body
+
+<ParamField body="toAddress" type="string" required>
+  The destination wallet address
+</ParamField>
+
+<ParamField body="amount" type="number" required>
+  The amount of TRX to send (must be greater than 0)
+</ParamField>
+
+### Response
+
+<ResponseField name="message" type="string" required>
+  Success message
+</ResponseField>
+
+<ResponseField name="transaction" type="object" required>
+  The transaction details returned from the blockchain
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "message": "TRX sent successfully",
+  "transaction": {
+    "txID": "a1b2c3d4e5f6...",
+    "raw_data": {...},
+    "visible": true
+  }
+}
+```
+</ResponseExample>
+
+### Error Responses
+
+<ResponseField name="error" type="string">
+  Error message
+</ResponseField>
+
+<ResponseExample>
+```json 400 Bad Request
+{
+  "error": "toAddress and amount are required"
+}
+```
+
+```json 404 Not Found
+{
+  "error": "User or wallet not found"
+}
+```
+
+```json 500 Internal Server Error
+{
+  "error": "Insufficient balance"
+}
+```
+</ResponseExample>
+
+<Note>
+  All wallet endpoints require authentication via Bearer token in the Authorization header.
+</Note>

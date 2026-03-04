@@ -1,0 +1,222 @@
+---
+title: 'Transaction Endpoints'
+description: 'View and manage transaction history'
+---
+
+## Get Transactions
+
+Retrieve a paginated list of transactions for the authenticated user.
+
+<CodeGroup>
+```bash GET /api/transactions
+curl -X GET "https://api.cryptoshop.com/api/transactions?type=purchase&status=confirmed&limit=10&page=1" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+### Query Parameters
+
+<ParamField query="type" type="string">
+  Filter by transaction type. Options: `purchase`, `refund`, `deposit`, `withdrawal`
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter by transaction status. Options: `pending`, `confirmed`, `failed`
+</ParamField>
+
+<ParamField query="limit" type="number" default="10">
+  Number of transactions to return per page
+</ParamField>
+
+<ParamField query="page" type="number" default="1">
+  Page number for pagination
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="transactions" type="array" required>
+  Array of transaction objects
+  
+  <Expandable title="Transaction Object">
+    <ResponseField name="_id" type="string">
+      Transaction ID
+    </ResponseField>
+    
+    <ResponseField name="userId" type="string">
+      User ID who created the transaction
+    </ResponseField>
+    
+    <ResponseField name="orderId" type="string">
+      Associated order ID (if applicable)
+    </ResponseField>
+    
+    <ResponseField name="type" type="string">
+      Transaction type: `purchase`, `refund`, `deposit`, or `withdrawal`
+    </ResponseField>
+    
+    <ResponseField name="amount" type="number">
+      Transaction amount
+    </ResponseField>
+    
+    <ResponseField name="currency" type="string">
+      Currency used (default: TRX)
+    </ResponseField>
+    
+    <ResponseField name="network" type="string">
+      Blockchain network (default: TRC-20)
+    </ResponseField>
+    
+    <ResponseField name="transactionHash" type="string">
+      Blockchain transaction hash
+    </ResponseField>
+    
+    <ResponseField name="fromAddress" type="string">
+      Source wallet address
+    </ResponseField>
+    
+    <ResponseField name="toAddress" type="string">
+      Destination wallet address
+    </ResponseField>
+    
+    <ResponseField name="status" type="string">
+      Transaction status: `pending`, `confirmed`, or `failed`
+    </ResponseField>
+    
+    <ResponseField name="confirmations" type="number">
+      Number of blockchain confirmations
+    </ResponseField>
+    
+    <ResponseField name="createdAt" type="string">
+      Transaction creation timestamp
+    </ResponseField>
+    
+    <ResponseField name="updatedAt" type="string">
+      Transaction last update timestamp
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="pagination" type="object" required>
+  Pagination information
+  
+  <Expandable title="Pagination Object">
+    <ResponseField name="total" type="number">
+      Total number of transactions matching the query
+    </ResponseField>
+    
+    <ResponseField name="page" type="number">
+      Current page number
+    </ResponseField>
+    
+    <ResponseField name="pages" type="number">
+      Total number of pages
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "success": true,
+  "transactions": [
+    {
+      "_id": "648a1234567890abcdef1234",
+      "userId": "648a1234567890abcdef5678",
+      "orderId": "648a1234567890abcdef9012",
+      "type": "purchase",
+      "amount": 25.5,
+      "currency": "TRX",
+      "network": "TRC-20",
+      "transactionHash": "a1b2c3d4e5f6...",
+      "fromAddress": "TGzz8gjYiYRqpfmDwnLxfgPuLVNmpCswVp",
+      "toAddress": "TXyza9876543210zyxwvutsrqponmlkjih",
+      "status": "confirmed",
+      "confirmations": 19,
+      "createdAt": "2024-03-15T10:30:00.000Z",
+      "updatedAt": "2024-03-15T10:35:00.000Z"
+    }
+  ],
+  "pagination": {
+    "total": 45,
+    "page": 1,
+    "pages": 5
+  }
+}
+```
+</ResponseExample>
+
+---
+
+## Get Transaction by ID
+
+Retrieve a specific transaction by its ID.
+
+<CodeGroup>
+```bash GET /api/transactions/:id
+curl -X GET https://api.cryptoshop.com/api/transactions/648a1234567890abcdef1234 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  The transaction ID
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="transaction" type="object" required>
+  The transaction object (see structure above)
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "success": true,
+  "transaction": {
+    "_id": "648a1234567890abcdef1234",
+    "userId": "648a1234567890abcdef5678",
+    "type": "withdrawal",
+    "amount": 100,
+    "currency": "TRX",
+    "network": "TRC-20",
+    "transactionHash": "xyz789...",
+    "fromAddress": "TGzz8gjYiYRqpfmDwnLxfgPuLVNmpCswVp",
+    "toAddress": "TXyza9876543210zyxwvutsrqponmlkjih",
+    "status": "confirmed",
+    "confirmations": 25,
+    "createdAt": "2024-03-15T10:30:00.000Z",
+    "updatedAt": "2024-03-15T10:35:00.000Z"
+  }
+}
+```
+</ResponseExample>
+
+### Error Responses
+
+<ResponseExample>
+```json 404 Not Found
+{
+  "error": "Transaction not found"
+}
+```
+
+```json 403 Forbidden
+{
+  "error": "Unauthorized"
+}
+```
+</ResponseExample>
+
+<Note>
+  Users can only access their own transactions. Attempting to access another user's transaction will return a 403 error.
+</Note>

@@ -1,0 +1,186 @@
+---
+title: 'Pay Order'
+description: 'Submit payment for a pending order using TRC-20 cryptocurrency'
+---
+
+## POST /api/orders/:id/pay
+
+Submits payment for a pending order by sending TRX from the user's wallet to the merchant's wallet.
+
+### Authentication
+
+Requires JWT authentication token in the Authorization header.
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  MongoDB ObjectId of the order to pay
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  Indicates if the payment was submitted successfully
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Status message (e.g., "Payment sent. Waiting for blockchain confirmation.")
+</ResponseField>
+
+<ResponseField name="order" type="object">
+  Updated order object with transaction hash
+  
+  <ResponseField name="transactionHash" type="string">
+    Blockchain transaction hash for tracking
+  </ResponseField>
+  
+  <ResponseField name="status" type="string">
+    Order status (remains 'pending' until blockchain confirmation)
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="transaction" type="object">
+  Transaction details
+  
+  <ResponseField name="hash" type="string">
+    Blockchain transaction hash
+  </ResponseField>
+  
+  <ResponseField name="from" type="string">
+    User's wallet address
+  </ResponseField>
+  
+  <ResponseField name="to" type="string">
+    Merchant's wallet address
+  </ResponseField>
+  
+  <ResponseField name="amount" type="number">
+    Amount sent in TRX
+  </ResponseField>
+  
+  <ResponseField name="status" type="string">
+    Transaction status ('pending' until confirmed)
+  </ResponseField>
+</ResponseField>
+
+### Payment Flow
+
+1. **Validation** - Order must exist, belong to user, and be in 'pending' status
+2. **Balance Check** - User's wallet must have sufficient TRX balance
+3. **Transaction** - TRX is sent from user's wallet to merchant's wallet
+4. **Recording** - Transaction is saved to database with 'pending' status
+5. **Confirmation** - Blockchain network confirms the transaction (handled separately)
+
+### Order Status Transitions
+
+During payment:
+- **pending** → Transaction submitted, awaiting confirmation
+- **failed** → Transaction failed (order status updated automatically)
+
+After blockchain confirmation (handled by background process):
+- **pending** → **completed** (transaction confirmed)
+- **pending** → **failed** (transaction rejected)
+
+### Error Responses
+
+**404 Not Found** - Order doesn't exist
+```json
+{
+  "error": "Order not found"
+}
+```
+
+**403 Forbidden** - Order belongs to different user
+```json
+{
+  "error": "Unauthorized"
+}
+```
+
+**400 Bad Request** - Order not in pending status
+```json
+{
+  "error": "Order is not pending"
+}
+```
+
+**400 Bad Request** - User wallet not configured
+```json
+{
+  "error": "User wallet not found"
+}
+```
+
+**400 Bad Request** - Insufficient balance
+```json
+{
+  "error": "Insufficient balance",
+  "code": "INSUFFICIENT_BALANCE",
+  "userBalance": 500,
+  "requiredAmount": 998.99
+}
+```
+
+**500 Internal Server Error** - Transaction failed
+```json
+{
+  "error": "Transaction broadcast failed"
+}
+```
+
+### Example Request
+
+```bash
+curl -X POST https://api.cryptoshop.com/api/orders/507f1f77bcf86cd799439011/pay \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json"
+```
+
+### Example Response
+
+```json
+{
+  "success": true,
+  "message": "Payment sent. Waiting for blockchain confirmation.",
+  "order": {
+    "_id": "507f1f77bcf86cd799439011",
+    "orderId": "#TRX-1",
+    "userId": "507f191e810c19729de860ea",
+    "products": [
+      {
+        "productId": "507f1f77bcf86cd799439011",
+        "name": "iPhone 14 Pro",
+        "price": 999,
+        "quantity": 1,
+        "color": "black"
+      }
+    ],
+    "subtotal": 999,
+    "networkFee": -0.01,
+    "total": 998.99,
+    "status": "pending",
+    "transactionHash": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+    "walletAddress": "TUserWalletAddress123456789",
+    "merchantAddress": "TMerchantWalletAddress456789",
+    "createdAt": "2026-03-04T10:30:00.000Z",
+    "updatedAt": "2026-03-04T10:32:00.000Z"
+  },
+  "transaction": {
+    "hash": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+    "from": "TUserWalletAddress123456789",
+    "to": "TMerchantWalletAddress456789",
+    "amount": 998.99,
+    "status": "pending"
+  }
+}
+```
+
+### Important Notes
+
+- Payment requires the user's private key to sign the transaction
+- The transaction is recorded with 0 confirmations initially
+- If the blockchain transaction fails, the order status is automatically set to 'failed'
+- The absolute value of the order total is used (handles negative network fees)
+- A separate Transaction record is created for tracking
+- Network is always TRC-20 (Tron blockchain)
+- Background processes monitor for blockchain confirmations

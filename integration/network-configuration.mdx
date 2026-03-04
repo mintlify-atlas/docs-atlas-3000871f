@@ -1,0 +1,331 @@
+---
+title: Network Configuration
+description: Configure TRON network endpoints for testnet development and mainnet production
+---
+
+The Crypto Shop Backend supports both TRON testnet (Nile) and mainnet. Proper network configuration is critical for development, testing, and production deployments.
+
+## Environment Variables
+
+Network configuration is managed through the `TRON_NETWORK` environment variable in your `.env` file:
+
+```bash ~/workspace/source/.env.example:8-9
+# TRON Network (usa Nile para testnet o mainnet para producción)
+TRON_NETWORK=https://nile.trongrid.io
+```
+
+## Network Endpoints
+
+### Nile Testnet (Recommended for Development)
+
+<CodeGroup>
+```bash .env (Development)
+TRON_NETWORK=https://nile.trongrid.io
+NODE_ENV=development
+```
+
+```javascript Configuration
+const tronWeb = new TronWeb({
+  fullHost: 'https://nile.trongrid.io'
+});
+```
+</CodeGroup>
+
+**Nile Testnet Features:**
+- Free test TRX from faucets
+- Identical to mainnet functionality
+- No real money at risk
+- Perfect for development and testing
+- Block time: ~3 seconds
+
+<Tip>
+**Get Free Test TRX**: Visit the [Nile Testnet Faucet](https://nileex.io/join/getJoinPage) to receive free TRX for testing.
+</Tip>
+
+### Mainnet (Production Only)
+
+<CodeGroup>
+```bash .env (Production)
+TRON_NETWORK=https://api.trongrid.io
+NODE_ENV=production
+```
+
+```javascript Configuration
+const tronWeb = new TronWeb({
+  fullHost: 'https://api.trongrid.io'
+});
+```
+</CodeGroup>
+
+**Mainnet Features:**
+- Real TRX cryptocurrency
+- Production-ready transactions
+- Requires real funds
+- Same block time and confirmation rules
+
+<Warning>
+**Production Warning**: Mainnet uses **real TRX**. Ensure thorough testing on Nile testnet before deploying to mainnet. Transactions are irreversible!
+</Warning>
+
+## Network Comparison
+
+| Feature | Nile Testnet | Mainnet |
+|---------|--------------|----------|
+| **Endpoint** | `https://nile.trongrid.io` | `https://api.trongrid.io` |
+| **Currency** | Test TRX (no value) | Real TRX |
+| **Block Time** | ~3 seconds | ~3 seconds |
+| **Confirmations** | 21 blocks | 21 blocks |
+| **Faucet** | Available | Not available |
+| **Use Case** | Development, testing | Production |
+| **Cost** | Free | Real money |
+
+## Configuration by Environment
+
+Use different configurations for each environment:
+
+<CodeGroup>
+```bash Development (.env.development)
+NODE_ENV=development
+TRON_NETWORK=https://nile.trongrid.io
+PORT=3000
+MONGODB_URI=mongodb://localhost:27017/crypto-shop-dev
+```
+
+```bash Staging (.env.staging)
+NODE_ENV=staging
+TRON_NETWORK=https://nile.trongrid.io
+PORT=3001
+MONGODB_URI=mongodb://staging-server:27017/crypto-shop-staging
+```
+
+```bash Production (.env.production)
+NODE_ENV=production
+TRON_NETWORK=https://api.trongrid.io
+PORT=3000
+MONGODB_URI=mongodb://production-server:27017/crypto-shop
+```
+</CodeGroup>
+
+## Using TronWeb with Network Config
+
+The backend initializes TronWeb using the environment variable:
+
+```javascript ~/workspace/source/src/services/tron.service.js:1-10
+import pkg from "tronweb";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const { TronWeb } = pkg;
+
+const tronWeb = new TronWeb({
+  fullHost: process.env.TRON_NETWORK
+});
+```
+
+This same pattern is used across all services:
+
+```javascript ~/workspace/source/src/services/transactionListener.js:4-14
+import pkg from 'tronweb';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const { TronWeb } = pkg;
+
+const tronWeb = new TronWeb({
+  fullHost: process.env.TRON_NETWORK
+});
+```
+
+## Network-Specific Considerations
+
+### Testnet (Nile)
+
+**Advantages:**
+- Safe for experimentation
+- Free test TRX available
+- Identical API to mainnet
+- Full transaction history
+
+**Limitations:**
+- Test data may be reset periodically
+- Not for production use
+- Test TRX has no real value
+
+**Getting Test TRX:**
+1. Create a wallet using the backend API
+2. Visit [Nile Faucet](https://nileex.io/join/getJoinPage)
+3. Enter your testnet address
+4. Receive 10,000 test TRX
+
+### Mainnet (Production)
+
+**Advantages:**
+- Real cryptocurrency transactions
+- Production-ready
+- Full network security
+
+**Requirements:**
+- Real TRX for transactions
+- Proper security measures
+- Comprehensive testing completed
+- Error handling and monitoring
+
+## Switching Networks
+
+To switch between networks, update your `.env` file:
+
+<Steps>
+  <Step title="Update Environment Variable">
+    Edit `.env` and change `TRON_NETWORK`:
+    ```bash
+    # Switch to testnet
+    TRON_NETWORK=https://nile.trongrid.io
+    
+    # OR switch to mainnet
+    TRON_NETWORK=https://api.trongrid.io
+    ```
+  </Step>
+  
+  <Step title="Restart the Server">
+    The server must be restarted to load the new configuration:
+    ```bash
+    npm run dev
+    ```
+  </Step>
+  
+  <Step title="Verify Connection">
+    Check server logs to confirm the network:
+    ```bash
+    [TRON] Connected to network: https://nile.trongrid.io
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+**Important**: Addresses and private keys generated on testnet can also be used on mainnet, but they will have different balances and transaction histories. Keep testnet and mainnet wallets separate!
+</Warning>
+
+## Address Compatibility
+
+TRON addresses are compatible across networks:
+
+```javascript
+// Same address format on both networks
+const address = 'TJMKu9GcRaRaXqMVYhJBVPFVs1g5RgGJax';
+
+// Valid on Nile testnet
+const testnetBalance = await tronWeb.trx.getBalance(address);
+
+// Also valid on mainnet (but different balance)
+const mainnetBalance = await tronWeb.trx.getBalance(address);
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use Environment-Specific Configuration Files">
+    Maintain separate `.env` files for each environment:
+    - `.env.development` (Nile testnet)
+    - `.env.staging` (Nile testnet)
+    - `.env.production` (Mainnet)
+    
+    Use tools like `dotenv-cli` to load the correct file:
+    ```bash
+    dotenv -e .env.production -- node server.js
+    ```
+  </Accordion>
+
+  <Accordion title="Never Commit .env Files">
+    Add `.env` to `.gitignore`:
+    ```bash .gitignore
+    .env
+    .env.local
+    .env.*.local
+    ```
+    
+    Commit only `.env.example` with safe placeholder values.
+  </Accordion>
+
+  <Accordion title="Validate Network on Startup">
+    Add validation to ensure correct network configuration:
+    ```javascript
+    const validateNetwork = async () => {
+      const isProduction = process.env.NODE_ENV === 'production';
+      const isMainnet = process.env.TRON_NETWORK.includes('api.trongrid.io');
+      
+      if (isProduction && !isMainnet) {
+        throw new Error('Production must use mainnet!');
+      }
+      
+      if (!isProduction && isMainnet) {
+        console.warn('⚠️  Warning: Using mainnet in non-production environment!');
+      }
+    };
+    ```
+  </Accordion>
+
+  <Accordion title="Test Thoroughly on Testnet">
+    Before mainnet deployment:
+    - Test all transaction types
+    - Verify refund processing
+    - Test error handling
+    - Validate transaction listener
+    - Check Socket.io notifications
+  </Accordion>
+</AccordionGroup>
+
+## Monitoring Network Health
+
+Check network status programmatically:
+
+```javascript
+const checkNetworkHealth = async () => {
+  try {
+    const block = await tronWeb.trx.getCurrentBlock();
+    const blockNumber = block.block_header.raw_data.number;
+    const timestamp = block.block_header.raw_data.timestamp;
+    
+    console.log('Network Status:');
+    console.log('- Endpoint:', process.env.TRON_NETWORK);
+    console.log('- Current Block:', blockNumber);
+    console.log('- Block Time:', new Date(timestamp));
+    console.log('- Status: ✓ Connected');
+    
+    return true;
+  } catch (error) {
+    console.error('Network Status: ✗ Disconnected');
+    console.error('Error:', error.message);
+    return false;
+  }
+};
+```
+
+## Additional Resources
+
+<CardGroup cols={2}>
+  <Card title="TRON Documentation" icon="book" href="https://developers.tron.network">
+    Official TRON developer documentation
+  </Card>
+  <Card title="Nile Testnet Explorer" icon="magnifying-glass" href="https://nile.tronscan.org">
+    View testnet transactions and blocks
+  </Card>
+  <Card title="Mainnet Explorer" icon="magnifying-glass" href="https://tronscan.org">
+    View mainnet transactions and blocks
+  </Card>
+  <Card title="TronGrid API" icon="plug" href="https://www.trongrid.io">
+    API documentation and rate limits
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="TRON Setup" icon="link" href="/integration/tron-setup">
+    Configure TronWeb and create wallets
+  </Card>
+  <Card title="Transaction Listener" icon="headphones" href="/integration/transaction-listener">
+    Monitor blockchain transactions
+  </Card>
+</CardGroup>

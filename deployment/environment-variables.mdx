@@ -1,0 +1,312 @@
+---
+title: Environment Variables Reference
+description: Complete reference for all environment variables required by Crypto Shop Backend
+---
+
+## Overview
+
+The Crypto Shop Backend requires several environment variables to be configured before running. Copy `.env.example` to `.env` and configure the values according to your environment.
+
+```bash
+cp .env.example .env
+```
+
+## Required Variables
+
+### Database Configuration
+
+#### `MONGODB_URI`
+
+<ParamField path="MONGODB_URI" type="string" required>
+  MongoDB connection string for database access
+</ParamField>
+
+**Format:**
+```
+mongodb://[username:password@]host[:port]/database[?options]
+```
+
+**Examples:**
+
+```bash
+# Local MongoDB
+MONGODB_URI=mongodb://localhost:27017/crypto-shop
+
+# MongoDB Atlas
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/crypto-shop?retryWrites=true&w=majority
+
+# Self-hosted with authentication
+MONGODB_URI=mongodb://admin:password@mongodb.example.com:27017/crypto-shop?authSource=admin
+```
+
+**Production Recommendations:**
+- Use MongoDB Atlas or a managed MongoDB service
+- Enable authentication and encryption
+- Use connection pooling
+- Configure replica sets for high availability
+
+---
+
+### Application Configuration
+
+#### `NODE_ENV`
+
+<ParamField path="NODE_ENV" type="string" default="development">
+  Node.js environment mode
+</ParamField>
+
+**Possible Values:**
+- `development` - Development mode with verbose logging
+- `production` - Production mode with optimizations
+- `test` - Test mode for running tests
+
+```bash
+NODE_ENV=production
+```
+
+<Warning>
+Always set `NODE_ENV=production` in production environments to enable security features and performance optimizations.
+</Warning>
+
+#### `PORT`
+
+<ParamField path="PORT" type="number" default="3000">
+  Port number for the Express server
+</ParamField>
+
+```bash
+PORT=3000
+```
+
+---
+
+### TRON Network Configuration
+
+#### `TRON_NETWORK`
+
+<ParamField path="TRON_NETWORK" type="string" required>
+  TRON blockchain network endpoint URL
+</ParamField>
+
+**Available Networks:**
+
+```bash
+# Nile Testnet (for development/testing)
+TRON_NETWORK=https://nile.trongrid.io
+
+# Mainnet (for production)
+TRON_NETWORK=https://api.trongrid.io
+
+# Shasta Testnet (alternative testnet)
+TRON_NETWORK=https://api.shasta.trongrid.io
+```
+
+<Warning>
+Use testnet for development and testing. Only switch to mainnet when deploying to production.
+</Warning>
+
+#### `MERCHANT_WALLET_ADDRESS`
+
+<ParamField path="MERCHANT_WALLET_ADDRESS" type="string" required>
+  TRON wallet address to receive payments
+</ParamField>
+
+```bash
+MERCHANT_WALLET_ADDRESS=TYourMerchantWalletAddress123456789
+```
+
+**Format:** TRON addresses start with 'T' and are 34 characters long.
+
+<Note>
+Alternatively, the system will use the wallet address of the first admin user if this variable is not set.
+</Note>
+
+---
+
+### JWT Authentication
+
+#### `ACCESS_TOKEN_SECRET`
+
+<ParamField path="ACCESS_TOKEN_SECRET" type="string" required>
+  Secret key for signing access tokens (JWT)
+</ParamField>
+
+**Requirements:**
+- Minimum 32 characters
+- Use cryptographically secure random string
+- Keep secret and never commit to version control
+
+```bash
+ACCESS_TOKEN_SECRET=your_very_secure_random_string_min_32_chars_for_access_tokens
+```
+
+**Generate secure secret:**
+
+```bash
+# Using OpenSSL
+openssl rand -base64 48
+
+# Using Node.js
+node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
+```
+
+#### `REFRESH_TOKEN_SECRET`
+
+<ParamField path="REFRESH_TOKEN_SECRET" type="string" required>
+  Secret key for signing refresh tokens (JWT)
+</ParamField>
+
+**Requirements:**
+- Minimum 32 characters
+- Must be different from `ACCESS_TOKEN_SECRET`
+- Use cryptographically secure random string
+
+```bash
+REFRESH_TOKEN_SECRET=another_very_secure_random_string_min_32_chars_for_refresh_tokens
+```
+
+<Warning>
+Never use the same secret for access and refresh tokens. Generate separate secure secrets for each.
+</Warning>
+
+---
+
+### CORS Configuration
+
+#### `CLIENT_URL`
+
+<ParamField path="CLIENT_URL" type="string" required>
+  Frontend application URL for CORS configuration
+</ParamField>
+
+```bash
+# Development
+CLIENT_URL=http://localhost:3000
+
+# Production
+CLIENT_URL=https://shop.yourdomain.com
+```
+
+#### `FRONTEND_URL`
+
+<ParamField path="FRONTEND_URL" type="string">
+  Alternative frontend URL (optional, for additional CORS origin)
+</ParamField>
+
+```bash
+FRONTEND_URL=http://localhost:5173
+```
+
+<Note>
+Configure both `CLIENT_URL` and `FRONTEND_URL` if you have multiple frontend origins that need to access the API.
+</Note>
+
+---
+
+## Optional Variables
+
+### Rate Limiting
+
+While not explicitly defined in `.env.example`, you may want to add these:
+
+```bash
+# Maximum requests per window
+RATE_LIMIT_MAX=100
+
+# Time window in milliseconds (15 minutes)
+RATE_LIMIT_WINDOW=900000
+```
+
+### Logging
+
+```bash
+# Log level (error, warn, info, debug)
+LOG_LEVEL=info
+
+# Log directory
+LOG_DIR=./logs
+```
+
+---
+
+## Environment-Specific Configurations
+
+### Development Environment
+
+```bash
+MONGODB_URI=mongodb://localhost:27017/crypto-shop
+NODE_ENV=development
+PORT=3000
+TRON_NETWORK=https://nile.trongrid.io
+ACCESS_TOKEN_SECRET=dev_access_token_secret_min_32_chars_here
+REFRESH_TOKEN_SECRET=dev_refresh_token_secret_min_32_chars_here
+CLIENT_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:5173
+MERCHANT_WALLET_ADDRESS=TTestnetWalletAddress123456789
+```
+
+### Production Environment
+
+```bash
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/crypto-shop?retryWrites=true&w=majority
+NODE_ENV=production
+PORT=3000
+TRON_NETWORK=https://api.trongrid.io
+ACCESS_TOKEN_SECRET=<secure-48-char-random-string>
+REFRESH_TOKEN_SECRET=<different-secure-48-char-random-string>
+CLIENT_URL=https://shop.yourdomain.com
+FRONTEND_URL=https://app.yourdomain.com
+MERCHANT_WALLET_ADDRESS=TMainnetWalletAddress123456789
+```
+
+---
+
+## Security Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Never Commit Secrets" icon="lock">
+    Add `.env` to `.gitignore` to prevent committing sensitive data
+  </Card>
+  <Card title="Use Strong Secrets" icon="key">
+    Generate secrets with at least 48 bytes of entropy
+  </Card>
+  <Card title="Rotate Regularly" icon="rotate">
+    Change JWT secrets periodically and after security incidents
+  </Card>
+  <Card title="Environment Isolation" icon="shield">
+    Use different secrets for development, staging, and production
+  </Card>
+</CardGroup>
+
+---
+
+## Validation
+
+The application performs basic validation on startup:
+
+- Checks for required environment variables
+- Validates MongoDB connection
+- Verifies TRON network connectivity
+- Ensures JWT secrets are configured
+
+If any critical variables are missing, the application will fail to start with a descriptive error message.
+
+---
+
+## Troubleshooting
+
+### "MONGODB_URI is not defined"
+
+Ensure you have created a `.env` file and configured `MONGODB_URI`.
+
+### "Cannot connect to TRON network"
+
+Verify `TRON_NETWORK` URL is correct and accessible from your server.
+
+### "JWT secret too short"
+
+Generate longer secrets (minimum 32 characters) for `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET`.
+
+### CORS Errors
+
+Ensure `CLIENT_URL` matches exactly with your frontend origin (including protocol and port).

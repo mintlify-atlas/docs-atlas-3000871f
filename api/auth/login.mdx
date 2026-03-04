@@ -1,0 +1,109 @@
+---
+title: "Login"
+description: "Authenticate a user and receive access tokens"
+---
+
+## POST /api/auth/login
+
+Authenticates a user with email and password credentials. On successful login, sets access and refresh tokens as HTTP-only cookies and updates the user's last login timestamp.
+
+### Authentication
+
+No authentication required.
+
+### Request Body
+
+<ParamField body="email" type="string" required>
+  User's email address.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  User's password.
+</ParamField>
+
+### Response
+
+<ResponseField name="message" type="string">
+  Success message confirming login.
+</ResponseField>
+
+<ResponseField name="user" type="object">
+  The authenticated user object.
+  
+  <ResponseField name="user.id" type="string">
+    Unique user identifier.
+  </ResponseField>
+  
+  <ResponseField name="user.email" type="string">
+    User's email address.
+  </ResponseField>
+  
+  <ResponseField name="user.username" type="string">
+    User's username.
+  </ResponseField>
+  
+  <ResponseField name="user.role" type="string">
+    User's role ("user" or "admin").
+  </ResponseField>
+  
+  <ResponseField name="user.wallet" type="string">
+    User's TRON wallet address.
+  </ResponseField>
+</ResponseField>
+
+### Cookies Set
+
+- `accessToken` - JWT access token (HTTP-only, secure in production, 7 days expiry)
+- `refreshToken` - JWT refresh token (HTTP-only, secure in production, 7 days expiry)
+
+### Example Request
+
+```json
+{
+  "email": "user@example.com",
+  "password": "SecurePass123"
+}
+```
+
+### Example Response
+
+```json
+{
+  "message": "Login successful",
+  "user": {
+    "id": "507f1f77bcf86cd799439011",
+    "email": "user@example.com",
+    "username": "johndoe",
+    "role": "user",
+    "wallet": "TRX7qS7n9qJCyXPZp3nYbH6KdQ3fPgDq8f"
+  }
+}
+```
+
+### Error Responses
+
+<ResponseField name="error" type="string">
+  Error message describing what went wrong.
+</ResponseField>
+
+#### 400 Bad Request
+
+- **Email and password are required** - One or both credentials are missing
+
+#### 401 Unauthorized
+
+- **Invalid email or password** - Credentials don't match any user account
+- **User account is inactive** - The user account has been deactivated
+
+#### 500 Internal Server Error
+
+- Server error with error message details
+
+### Notes
+
+- Password is verified using bcrypt comparison (see `~/workspace/source/src/models/User.js:80`)
+- The `lastLogin` field is updated with the current timestamp on successful login (see `~/workspace/source/src/api/auth/login.js:29`)
+- Cookies use `sameSite: 'strict'` for CSRF protection
+- In production, cookies are set with the `secure` flag (HTTPS only)
+- Both access and refresh tokens have a 7-day expiry
+- Users must have `isActive: true` to login successfully
