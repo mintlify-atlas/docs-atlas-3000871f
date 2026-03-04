@@ -1,0 +1,332 @@
+---
+title: 'User Profile Management'
+description: 'Update user profile information, change passwords, and manage wallet connections'
+---
+
+## Get User Profile
+
+Retrieve the full user profile for the authenticated user.
+
+<CodeGroup>
+```bash GET /api/users/profile
+curl -X GET https://api.cryptoshop.com/api/users/profile \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+### Response
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="user" type="object" required>
+  Complete user profile object
+  
+  <Expandable title="User Object">
+    <ResponseField name="_id" type="string">
+      User ID
+    </ResponseField>
+    
+    <ResponseField name="email" type="string">
+      User's email address
+    </ResponseField>
+    
+    <ResponseField name="username" type="string">
+      User's username
+    </ResponseField>
+    
+    <ResponseField name="role" type="string">
+      User's role (user or admin)
+    </ResponseField>
+    
+    <ResponseField name="wallet" type="object">
+      User's wallet information (privateKey excluded)
+    </ResponseField>
+    
+    <ResponseField name="phone" type="string">
+      User's phone number (optional)
+    </ResponseField>
+    
+    <ResponseField name="country" type="string">
+      User's country (optional)
+    </ResponseField>
+    
+    <ResponseField name="twoFactorEnabled" type="boolean">
+      Whether 2FA is enabled
+    </ResponseField>
+    
+    <ResponseField name="isActive" type="boolean">
+      Whether the account is active
+    </ResponseField>
+    
+    <ResponseField name="lastLogin" type="string">
+      Last login timestamp
+    </ResponseField>
+    
+    <ResponseField name="createdAt" type="string">
+      Account creation timestamp
+    </ResponseField>
+    
+    <ResponseField name="updatedAt" type="string">
+      Last update timestamp
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "success": true,
+  "user": {
+    "_id": "648a1234567890abcdef5678",
+    "email": "user@example.com",
+    "username": "john_doe",
+    "role": "user",
+    "wallet": {
+      "address": "TGzz8gjYiYRqpfmDwnLxfgPuLVNmpCswVp"
+    },
+    "phone": "+1234567890",
+    "country": "US",
+    "twoFactorEnabled": false,
+    "isActive": true,
+    "lastLogin": "2024-03-15T10:30:00.000Z",
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-03-15T10:30:00.000Z"
+  }
+}
+```
+</ResponseExample>
+
+<Note>
+  The response includes all user fields except the password and wallet private key for security.
+</Note>
+
+---
+
+## Update User Profile
+
+Update profile information such as username, phone, or country.
+
+<CodeGroup>
+```bash PUT /api/users/profile
+curl -X PUT https://api.cryptoshop.com/api/users/profile \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "new_username",
+    "phone": "+1234567890",
+    "country": "US"
+  }'
+```
+</CodeGroup>
+
+### Request Body
+
+<ParamField body="username" type="string">
+  New username (must be unique, min 3 characters)
+</ParamField>
+
+<ParamField body="phone" type="string">
+  User's phone number
+</ParamField>
+
+<ParamField body="country" type="string">
+  User's country code
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Success message
+</ResponseField>
+
+<ResponseField name="user" type="object" required>
+  Updated user object (see structure above)
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "success": true,
+  "message": "Profile updated successfully",
+  "user": {
+    "_id": "648a1234567890abcdef5678",
+    "email": "user@example.com",
+    "username": "new_username",
+    "phone": "+1234567890",
+    "country": "US",
+    "role": "user",
+    "wallet": {
+      "address": "TGzz8gjYiYRqpfmDwnLxfgPuLVNmpCswVp"
+    },
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-03-15T11:00:00.000Z"
+  }
+}
+```
+</ResponseExample>
+
+### Error Responses
+
+<ResponseExample>
+```json 400 Bad Request
+{
+  "success": false,
+  "error": "Username already exists"
+}
+```
+
+```json 404 Not Found
+{
+  "success": false,
+  "error": "User not found"
+}
+```
+</ResponseExample>
+
+<Warning>
+  Changing the username requires it to be unique across the system. If the username is already taken, the request will fail.
+</Warning>
+
+---
+
+## Update Password
+
+Change the user's password. Requires the current password for verification.
+
+<CodeGroup>
+```bash PUT /api/users/password
+curl -X PUT https://api.cryptoshop.com/api/users/password \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "currentPassword": "old_password",
+    "newPassword": "new_secure_password"
+  }'
+```
+</CodeGroup>
+
+### Request Body
+
+<ParamField body="currentPassword" type="string" required>
+  Current password for verification
+</ParamField>
+
+<ParamField body="newPassword" type="string" required>
+  New password (minimum 8 characters)
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Success message
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "success": true,
+  "message": "Password updated successfully"
+}
+```
+</ResponseExample>
+
+### Error Responses
+
+<ResponseExample>
+```json 400 Bad Request
+{
+  "success": false,
+  "error": "Current and new password are required"
+}
+```
+
+```json 400 Bad Request
+{
+  "success": false,
+  "error": "New password must be at least 8 characters"
+}
+```
+
+```json 401 Unauthorized
+{
+  "success": false,
+  "error": "Current password is incorrect"
+}
+```
+</ResponseExample>
+
+<Warning>
+  Password changes are immediate. The user will need to log in again with the new password on other devices.
+</Warning>
+
+---
+
+## Connect External Wallet
+
+Connect an external TRON wallet to the user's account.
+
+<CodeGroup>
+```bash POST /api/users/wallet/connect
+curl -X POST https://api.cryptoshop.com/api/users/wallet/connect \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "walletAddress": "TXyza9876543210zyxwvutsrqponmlkjih"
+  }'
+```
+</CodeGroup>
+
+### Request Body
+
+<ParamField body="walletAddress" type="string" required>
+  The TRON wallet address to connect
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean" required>
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="message" type="string" required>
+  Success message
+</ResponseField>
+
+<ResponseExample>
+```json Response
+{
+  "success": true,
+  "message": "Wallet connected successfully"
+}
+```
+</ResponseExample>
+
+<Note>
+  This endpoint allows users to connect external wallets for additional payment options or verification purposes.
+</Note>
+
+## Authentication
+
+All user profile management endpoints require authentication via JWT Bearer token in the Authorization header.
+
+```
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+## Source Code References
+
+- User routes: `src/api/users/index.js`
+- Get profile: `src/api/users/getProfile.js`
+- Update profile: `src/api/users/updateProfile.js`
+- Update password: `src/api/users/updatePassword.js`
+- Connect wallet: `src/api/users/connectWallet.js`

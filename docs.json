@@ -75,6 +75,12 @@
             ]
           },
           {
+            "group": "Users",
+            "pages": [
+              "api/users/profile-management"
+            ]
+          },
+          {
             "group": "Products",
             "pages": [
               "api/products/list-products",

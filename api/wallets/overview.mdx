@@ -8,8 +8,8 @@ description: 'Manage user wallets and TRX transfers'
 Retrieve the TRX balance for the authenticated user's wallet.
 
 <CodeGroup>
-```bash GET /api/wallets/balance
-curl -X GET https://api.cryptoshop.com/api/wallets/balance \
+```bash GET /api/wallet/balance
+curl -X GET https://api.cryptoshop.com/api/wallet/balance \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 </CodeGroup>
@@ -40,8 +40,8 @@ curl -X GET https://api.cryptoshop.com/api/wallets/balance \
 Send TRX from the authenticated user's wallet to another address.
 
 <CodeGroup>
-```bash POST /api/wallets/send-trx
-curl -X POST https://api.cryptoshop.com/api/wallets/send-trx \
+```bash POST /api/wallet/send-trx
+curl -X POST https://api.cryptoshop.com/api/wallet/send-trx \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
