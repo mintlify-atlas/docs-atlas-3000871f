@@ -1,0 +1,193 @@
+{
+  "projectType": "api-service",
+  "projectName": "Crypto Shop Backend",
+  "projectDescription": "E-commerce backend with TRX cryptocurrency payments, JWT authentication, and real-time order tracking via Socket.io",
+  "theme": "aspen",
+  "primaryColor": "#0088CC",
+  "lightColor": "#00A8E8",
+  "darkColor": "#006699",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/architecture",
+              "concepts/authentication",
+              "concepts/payment-flow",
+              "concepts/order-lifecycle"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/environment-setup",
+              "guides/user-authentication",
+              "guides/creating-orders",
+              "guides/payment-processing",
+              "guides/admin-dashboard",
+              "guides/real-time-notifications"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "security/jwt-cookies",
+              "security/rate-limiting",
+              "security/two-factor-auth"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": [
+              "api/auth/register",
+              "api/auth/login",
+              "api/auth/logout",
+              "api/auth/refresh-token",
+              "api/auth/profile"
+            ]
+          },
+          {
+            "group": "Products",
+            "pages": [
+              "api/products/list-products",
+              "api/products/create-product",
+              "api/products/update-product",
+              "api/products/delete-product"
+            ]
+          },
+          {
+            "group": "Orders",
+            "pages": [
+              "api/orders/create-order",
+              "api/orders/get-orders",
+              "api/orders/pay-order",
+              "api/orders/update-status"
+            ]
+          },
+          {
+            "group": "Admin",
+            "pages": [
+              "api/admin/dashboard-stats",
+              "api/admin/sales-overview",
+              "api/admin/customer-management",
+              "api/admin/order-refunds",
+              "api/admin/product-management"
+            ]
+          },
+          {
+            "group": "Wallets",
+            "pages": [
+              "api/wallets/overview"
+            ]
+          },
+          {
+            "group": "Transactions",
+            "pages": [
+              "api/transactions/overview"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "api/security/sessions",
+              "api/security/2fa"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Integration",
+        "groups": [
+          {
+            "group": "TRON Blockchain",
+            "pages": [
+              "integration/tron-setup",
+              "integration/transaction-listener",
+              "integration/network-configuration"
+            ]
+          },
+          {
+            "group": "Real-time Features",
+            "pages": [
+              "integration/socket-io",
+              "integration/events"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Resources",
+        "groups": [
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/production-checklist",
+              "deployment/environment-variables"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/data-models",
+              "reference/error-codes",
+              "reference/changelog"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "TRX cryptocurrency payment processing with blockchain confirmation",
+    "JWT authentication with HttpOnly cookies and refresh tokens",
+    "Role-based access control (user/admin)",
+    "Real-time order notifications via Socket.io",
+    "Admin dashboard with sales analytics and customer metrics",
+    "Automatic transaction listener for payment verification",
+    "Two-factor authentication support",
+    "Order refund processing with on-chain transactions",
+    "Rate limiting and security middleware (Helmet, HPP)",
+    "OpenAPI/Swagger documentation"
+  ],
+  "publicApiSurface": [
+    "POST /api/auth/register - User registration",
+    "POST /api/auth/login - User login",
+    "POST /api/auth/logout - User logout",
+    "POST /api/auth/refresh-token - Refresh JWT tokens",
+    "GET /api/auth/profile - Get user profile",
+    "GET /api/products - List products",
+    "POST /api/products - Create product (admin)",
+    "PATCH /api/products/:id - Update product (admin)",
+    "DELETE /api/products/:id - Delete product (admin)",
+    "POST /api/orders - Create order",
+    "GET /api/orders - Get user orders",
+    "POST /api/orders/:id/pay - Submit payment for order",
+    "PATCH /api/orders/:id/status - Update order status (admin)",
+    "GET /api/admin/stats - Get dashboard statistics",
+    "GET /api/admin/sales - Get sales overview",
+    "GET /api/admin/customers - Get customer list with metrics",
+    "POST /api/admin/orders/:id/refund - Process order refund",
+    "PATCH /api/admin/customers/:id/block - Block/unblock customer",
+    "POST /api/admin/customers/export - Export customer data",
+    "GET /api/transactions - Get transaction history",
+    "GET /api/wallet - Get wallet information",
+    "GET /api/sessions - Get active sessions",
+    "GET /api/security/2fa - Two-factor authentication endpoints"
+  ]
+}
